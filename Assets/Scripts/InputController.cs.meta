@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 1120d9cf1a5ac064cac4ce9148c9bb09
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - letterNodePrefab: {instanceID: 0}
+  - circleTransform: {instanceID: 0}
+  - boardController: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

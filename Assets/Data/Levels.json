@@ -1,0 +1,78 @@
+{
+  "levels": [
+    {
+      "levelLetters": "AN",
+      "words": [
+        { "word": "AN", "startX": 0, "startY": 0, "isVertical": false }
+      ]
+    },
+    {
+      "levelLetters": "CAT",
+      "words": [
+        { "word": "CAT", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "AT",  "startX": 1, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "DOGS",
+      "words": [
+        { "word": "DOG", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "GO",  "startX": 2, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "GAME",
+      "words": [
+        { "word": "GAME", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "AM",   "startX": 1, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "TIME",
+      "words": [
+        { "word": "TIME", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "IT",   "startX": 1, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "STAR",
+      "words": [
+        { "word": "STAR", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "AT",   "startX": 2, "startY": 0, "isVertical": true  },
+        { "word": "RAT",  "startX": 3, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "BIRD",
+      "words": [
+        { "word": "BIRD", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "BID",  "startX": 0, "startY": 0, "isVertical": true  },
+        { "word": "RID",  "startX": 2, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "LOVE",
+      "words": [
+        { "word": "LOVE", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "LO",   "startX": 0, "startY": 0, "isVertical": true  },
+        { "word": "VOLE", "startX": 2, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "RAIN",
+      "words": [
+        { "word": "RAIN", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "AIR",  "startX": 1, "startY": 0, "isVertical": true  },
+        { "word": "IN",   "startX": 2, "startY": 0, "isVertical": true  }
+      ]
+    },
+    {
+      "levelLetters": "WORLD",
+      "words": [
+        { "word": "WORLD", "startX": 0, "startY": 0, "isVertical": false },
+        { "word": "OLD",   "startX": 1, "startY": 0, "isVertical": true  },
+        { "word": "ROW",   "startX": 2, "startY": 0, "isVertical": true  }
+      ]
+    }
+  ]
+}
