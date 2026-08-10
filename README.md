@@ -22,6 +22,12 @@
 
 ---
 
+## 🎥 Video Demo Trải Nghiệm
+* Bạn có thể xem video quay màn hình giới thiệu và chơi thử game tại đây:
+  👉 [Xem Video Demo Dự Án](https://drive.google.com/file/d/1rg2Zg6tKVVo64lGdtrLx4Kk_qfSD-Ejk/view?usp=drive_link)
+
+---
+
 ## 🚀 Hướng dẫn cài đặt và chạy chương trình
 
 ### 1. Yêu cầu hệ thống
