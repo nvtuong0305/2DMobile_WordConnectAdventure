@@ -414,6 +414,89 @@ public class MainMenuController : MonoBehaviour
             gearBtn.onClick.AddListener(OpenSettingsModal);
             UITheme.AttachButtonJuice(gearObj, 0.90f);
         }
+
+        if (AdminTestTools.AdminTestModeEnabled && mainCanvas.transform.Find("AdminTestButton") == null)
+        {
+            Sprite coralSp = UITheme.LoadProSprite("btn_coral_pill") ?? UITheme.FallbackRoundedSprite;
+            GameObject admObj = UITheme.CreateImageObject("AdminTestButton", mainCanvas.transform, coralSp, Color.white, true, true);
+            RectTransform ar = admObj.GetComponent<RectTransform>();
+            ar.anchorMin = ar.anchorMax = new Vector2(0f, 1f);
+            ar.pivot = new Vector2(0f, 1f);
+            ar.anchoredPosition = new Vector2(34f, -132f - topOffset);
+            ar.sizeDelta = new Vector2(194f, 54f);
+            UITheme.AddShadow(admObj, new Color(0.24f, 0.04f, 0.02f, 0.40f), new Vector2(0f, -5f));
+
+            Button admBtn = admObj.AddComponent<Button>();
+            admBtn.targetGraphic = admObj.GetComponent<Image>();
+            admBtn.onClick.AddListener(OpenAdminTestModal);
+            UITheme.AttachButtonJuice(admObj, 0.92f);
+
+            TextMeshProUGUI admTxt = UITheme.CreateText("Txt", admObj.transform, "ADMIN TEST", 22f, Color.white);
+            UITheme.Stretch(admTxt.rectTransform, 6f);
+        }
+    }
+
+    void OpenAdminTestModal()
+    {
+        if (!AdminTestTools.AdminTestModeEnabled) return;
+        GameObject card;
+        CreateHubModalShell("BẢNG TEST ADMIN", 980f, out card);
+
+        CreateSettingPillRow(card.transform, "AdmUnlockAll", "MỞ KHÓA TẤT CẢ + 9.999 VÀNG", "btn_gold_ribbon", new Vector2(0f, 264f), () =>
+        {
+            AdminTestTools.UnlockAllAndGrantGold(9999);
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+            if (mainCanvas != null) GameVFX.SpawnConfettiBurst(this, mainCanvas.transform, 42);
+            RefreshPlayerInfo();
+            ShowMenuToast("ADMIN: Đã mở 80 màn (3 sao), giao diện, vệt kéo & +9.999 vàng!");
+            CloseActiveHubModal();
+        }, darkText: true);
+
+        CreateSettingPillRow(card.transform, "AdmGold", "+5.000 VÀNG NHANH", "btn_emerald_pill", new Vector2(0f, 168f), () =>
+        {
+            AdminTestTools.GrantGold(5000);
+            if (SoundManager.instance != null) SoundManager.instance.PlayCoin();
+            GameVFX.SpawnCoinBurst(this, card.transform.position, statsCoinIconRect, 8);
+            RefreshPlayerInfo();
+            ShowMenuToast("ADMIN: Đã cộng +5.000 vàng!");
+        });
+
+        CreateSettingPillRow(card.transform, "AdmLevels", "MỞ KHÓA 80 MÀN (3 SAO)", "btn_sky_pill", new Vector2(0f, 72f), () =>
+        {
+            AdminTestTools.UnlockAllLevelsThreeStars();
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+            RefreshPlayerInfo();
+            ShowMenuToast("ADMIN: Đã mở khóa toàn bộ 80 màn với 3 sao!");
+        });
+
+        CreateSettingPillRow(card.transform, "AdmVocab", "NẠP 20 TỪ MẪU VÀO SỔ TAY", "btn_sky_pill", new Vector2(0f, -24f), () =>
+        {
+            AdminTestTools.SeedSampleVocabulary();
+            if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+            RefreshPlayerInfo();
+            ShowMenuToast("ADMIN: Đã nạp 20 từ vựng mẫu + 4 từ ghim!");
+        });
+
+        CreateSettingPillRow(card.transform, "AdmDaily", "RESET LƯỢT NGÀY & TUTORIAL MÀN 1", "btn_emerald_pill", new Vector2(0f, -120f), () =>
+        {
+            AdminTestTools.ResetDailyTimersAndTutorial();
+            if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+            RefreshPlayerInfo();
+            ShowMenuToast("ADMIN: Đã làm mới quà ngày, vòng quay, quảng cáo & tutorial!");
+        });
+
+        CreateSettingPillRow(card.transform, "AdmFreshReset", "ĐẶT LẠI TÀI KHOẢN MỚI (TÂN THỦ)", "btn_coral_pill", new Vector2(0f, -216f), () =>
+        {
+            CloseActiveHubModal();
+            ConfirmResetData();
+        });
+
+        TextMeshProUGUI note = UITheme.CreateText("AdminNote", card.transform,
+            "Tắt nút này: đổi AdminTestTools.AdminTestModeEnabled = false khi build CH Play", 20f, UITheme.TextMuted, FontStyles.Normal);
+        RectTransform nr = note.rectTransform;
+        nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0.5f);
+        nr.anchoredPosition = new Vector2(0f, -296f);
+        nr.sizeDelta = new Vector2(780f, 40f);
     }
 
     void CreateFooterWorldPill(float bottomOffset)
@@ -1487,7 +1570,7 @@ public class MainMenuController : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (GameInput.IsBackPressedThisFrame())
             HandleAndroidBack();
     }
 

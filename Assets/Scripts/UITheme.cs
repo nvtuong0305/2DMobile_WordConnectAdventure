@@ -4,6 +4,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// Hệ thống giao diện, font tiếng Việt chuẩn & bộ sprite ProUI dùng chung cho cả 3 scene
@@ -492,5 +495,76 @@ public class UIButtonJuice : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
         }
         transform.localScale = target;
         scaleRoutine = null;
+    }
+}
+
+/// <summary>
+/// Unified New Input System helper (touch, mouse, Android Back) with zero legacy Input dependency.
+/// </summary>
+public static class GameInput
+{
+    public static bool IsBackPressedThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
+
+    public static bool IsPrimaryPointerDownThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            return true;
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            return true;
+        return Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
+#else
+        return Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began);
+#endif
+    }
+
+    public static bool IsPrimaryPointerPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            return true;
+        if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+            return true;
+        return Pointer.current != null && Pointer.current.press.isPressed;
+#else
+        return Input.GetMouseButton(0) || Input.touchCount > 0;
+#endif
+    }
+
+    public static bool IsPrimaryPointerReleasedThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasReleasedThisFrame)
+            return true;
+        if (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
+            return true;
+        return Pointer.current != null && Pointer.current.press.wasReleasedThisFrame;
+#else
+        return Input.GetMouseButtonUp(0) ||
+            (Input.touchCount > 0 && (Input.GetTouch(0).phase == TouchPhase.Ended || Input.GetTouch(0).phase == TouchPhase.Canceled));
+#endif
+    }
+
+    public static Vector2 GetPrimaryPointerPosition()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null &&
+            (Touchscreen.current.primaryTouch.press.isPressed || Touchscreen.current.primaryTouch.press.wasReleasedThisFrame))
+            return Touchscreen.current.primaryTouch.position.ReadValue();
+        if (Pointer.current != null)
+            return Pointer.current.position.ReadValue();
+        if (Mouse.current != null)
+            return Mouse.current.position.ReadValue();
+        return Vector2.zero;
+#else
+        return Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+#endif
     }
 }

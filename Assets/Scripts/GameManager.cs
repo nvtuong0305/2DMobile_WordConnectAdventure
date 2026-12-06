@@ -96,7 +96,9 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+#if ENABLE_LEGACY_INPUT_MANAGER && !ENABLE_INPUT_SYSTEM
         Input.multiTouchEnabled = false;
+#endif
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 120;
 
@@ -355,7 +357,7 @@ public class GameManager : MonoBehaviour
     {
         if (hintTutorialObj != null && hintTutorialObj.activeSelf)
         {
-            if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
+            if (GameInput.IsPrimaryPointerDownThisFrame())
             {
                 HideHintTutorial();
             }
@@ -395,7 +397,7 @@ public class GameManager : MonoBehaviour
             if (uiPolish != null) uiPolish.SetHintNudgeActive(true);
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (GameInput.IsBackPressedThisFrame())
         {
             HandleAndroidBack();
         }
@@ -606,6 +608,17 @@ public class GameManager : MonoBehaviour
     {
         ClearSavedLevelProgress(currentLevelIndex);
         LoadLevel(currentLevelIndex);
+    }
+
+    public void AdminQuickWinLevel()
+    {
+        if (!AdminTestTools.AdminTestModeEnabled || levelFinished) return;
+        if (isPaused) ResumeGame();
+        foundWords = totalWords;
+        PlayerProfile.RecordDailyLevelCleared();
+        if (!IsEndlessMode)
+            ClearSavedLevelProgress(currentLevelIndex);
+        ShowWinPanel();
     }
 
     public void OnWordFound(string word, string meaning = "")

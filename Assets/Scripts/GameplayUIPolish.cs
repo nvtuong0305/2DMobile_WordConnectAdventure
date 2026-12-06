@@ -1410,13 +1410,14 @@ public class GameplayUIPolish : MonoBehaviour
 
         if (card.Find("PauseMapButton") == null)
         {
+            bool showAdminWin = AdminTestTools.AdminTestModeEnabled;
             Sprite skySp = UITheme.LoadProSprite("btn_sky_pill") ?? UITheme.FallbackRoundedSprite;
             GameObject mapBtnObj = UITheme.CreateImageObject("PauseMapButton", card, skySp, Color.white, sliced: true, raycastTarget: true);
             RectTransform mRect = mapBtnObj.GetComponent<RectTransform>();
             mRect.anchorMin = mRect.anchorMax = new Vector2(0.5f, 0f);
             mRect.pivot = new Vector2(0.5f, 0.5f);
-            mRect.anchoredPosition = new Vector2(0f, 96f);
-            mRect.sizeDelta = new Vector2(460f, 90f);
+            mRect.anchoredPosition = new Vector2(showAdminWin ? -195f : 0f, 96f);
+            mRect.sizeDelta = new Vector2(showAdminWin ? 360f : 460f, 90f);
             UITheme.AddShadow(mapBtnObj, new Color(0f, 0.14f, 0.28f, 0.38f), new Vector2(0f, -6f));
 
             Button mapBtn = mapBtnObj.AddComponent<Button>();
@@ -1424,10 +1425,31 @@ public class GameplayUIPolish : MonoBehaviour
             mapBtn.onClick.AddListener(gameManager.GoToLevelSelection);
             UITheme.AttachButtonJuice(mapBtnObj, 0.93f);
 
-            TextMeshProUGUI mapTxt = UITheme.CreateText("MapTxt", mapBtnObj.transform, "BẢN ĐỒ MÀN CHƠI", 30f, Color.white);
+            TextMeshProUGUI mapTxt = UITheme.CreateText("MapTxt", mapBtnObj.transform, "BẢN ĐỒ MÀN CHƠI", showAdminWin ? 26f : 30f, Color.white);
             mapTxt.textWrappingMode = TextWrappingModes.NoWrap;
             UITheme.Stretch(mapTxt.rectTransform, 10f);
             UITheme.AddShadow(mapTxt.gameObject, new Color(0f, 0.16f, 0.32f, 0.78f), new Vector2(2f, -2f));
+
+            if (showAdminWin)
+            {
+                Sprite goldSp = UITheme.LoadProSprite("btn_gold_ribbon") ?? UITheme.FallbackRoundedSprite;
+                GameObject winBtnObj = UITheme.CreateImageObject("AdminQuickWinButton", card, goldSp, Color.white, sliced: true, raycastTarget: true);
+                RectTransform wRect = winBtnObj.GetComponent<RectTransform>();
+                wRect.anchorMin = wRect.anchorMax = new Vector2(0.5f, 0f);
+                wRect.pivot = new Vector2(0.5f, 0.5f);
+                wRect.anchoredPosition = new Vector2(195f, 96f);
+                wRect.sizeDelta = new Vector2(360f, 90f);
+                UITheme.AddShadow(winBtnObj, new Color(0.20f, 0.10f, 0.02f, 0.38f), new Vector2(0f, -6f));
+
+                Button winBtn = winBtnObj.AddComponent<Button>();
+                winBtn.targetGraphic = winBtnObj.GetComponent<Image>();
+                winBtn.onClick.AddListener(gameManager.AdminQuickWinLevel);
+                UITheme.AttachButtonJuice(winBtnObj, 0.93f);
+
+                TextMeshProUGUI winTxt = UITheme.CreateText("WinTxt", winBtnObj.transform, "ADMIN: QUA MÀN", 26f, UITheme.WoodDark);
+                winTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                UITheme.Stretch(winTxt.rectTransform, 10f);
+            }
         }
     }
 

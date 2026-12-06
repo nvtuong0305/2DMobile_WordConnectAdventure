@@ -208,7 +208,7 @@ public class LevelSelectionController : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (GameInput.IsBackPressedThisFrame())
         {
             BackToMenu();
             return;

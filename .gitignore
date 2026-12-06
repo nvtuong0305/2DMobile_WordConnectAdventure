@@ -6,7 +6,9 @@ UserSettings/
 MemoryCaptures/
 .vs/
 .vscode/
+.utmp/
 *.csproj
 *.sln
+*.slnx
 *.user
 *.userprefs

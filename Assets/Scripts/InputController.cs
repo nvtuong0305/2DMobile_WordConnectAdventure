@@ -40,6 +40,7 @@ public class InputController : MonoBehaviour
     private PlayerProfile.SwipeTrailInfo activeTrail;
     private Vector2 lastMoteLocalPos;
     private bool hasLastMotePos;
+    private int selectStartFrame = -1;
 
     void Awake()
     {
@@ -222,9 +223,9 @@ public class InputController : MonoBehaviour
             }
         }
 
-        // Fallback release detection anywhere on screen
-        bool pointerReleased = Input.GetMouseButtonUp(0) ||
-            (Input.touchCount > 0 && (Input.GetTouch(0).phase == TouchPhase.Ended || Input.GetTouch(0).phase == TouchPhase.Canceled));
+        // Fallback release detection anywhere on screen using Unity New Input System
+        bool pointerReleased = GameInput.IsPrimaryPointerReleasedThisFrame() ||
+            (Time.frameCount > selectStartFrame && !GameInput.IsPrimaryPointerPressed());
 
         if (pointerReleased)
         {
@@ -237,7 +238,7 @@ public class InputController : MonoBehaviour
         RectTransform circleRect = circleTransform as RectTransform;
         if (circleRect == null) return Vector2.zero;
 
-        Vector2 screenPos = Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+        Vector2 screenPos = GameInput.GetPrimaryPointerPosition();
         Canvas rootCanvas = mainCanvas != null ? mainCanvas.rootCanvas : UITheme.FindRootCanvas(this);
         Camera uiCam = (rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
             ? (rootCanvas.worldCamera != null ? rootCanvas.worldCamera : mainCamera)
@@ -287,6 +288,7 @@ public class InputController : MonoBehaviour
 
         ResetAllNodeColors();
         isSelecting = true;
+        selectStartFrame = Time.frameCount;
         currentWord = "";
         selectedNodes.Clear();
         hasLastMotePos = false;
