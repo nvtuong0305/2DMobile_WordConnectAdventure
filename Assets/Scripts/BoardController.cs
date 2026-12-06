@@ -14,14 +14,69 @@ public class BoardController : MonoBehaviour
 
     private LevelData currentLevelData;
     private HashSet<string> foundWords = new HashSet<string>();
+    private Dictionary<Vector2Int, Transform> cellMap = new Dictionary<Vector2Int, Transform>();
+    private HashSet<Vector2Int> goldenCoords = new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> awardedGoldenCoords = new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> frostCoords = new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> awardedFrostCoords = new HashSet<Vector2Int>();
+    private Coroutine wrongShakeRoutine;
+    private List<Image> activeShakeImages;
+    private List<Vector2> activeShakeOriginalPositions;
+    private bool isTargetingHint;
+    private Coroutine targetPulseRoutine;
+
+    public bool IsTargetingHint => isTargetingHint;
 
     public void BuildBoard(LevelData data)
     {
+        StopAllCoroutines();
+        RestoreActiveShake();
+        isTargetingHint = false;
+        targetPulseRoutine = null;
+
         currentLevelData = data;
         foundWords.Clear();
+        cellMap.Clear();
+        goldenCoords.Clear();
+        awardedGoldenCoords.Clear();
+        frostCoords.Clear();
+        awardedFrostCoords.Clear();
 
-        foreach (Transform child in boardTransform)
-            Destroy(child.gameObject);
+        if (data == null || data.words == null || data.words.Count == 0)
+            return;
+
+        // Tính khung bao 1 lần duy nhất cho cả thu phóng ô và căn giữa bảng.
+        int minX = int.MaxValue, maxX = int.MinValue, minY = int.MaxValue, maxY = int.MinValue;
+        foreach (WordData word in data.words)
+        {
+            for (int i = 0; i < word.word.Length; i++)
+            {
+                int px = word.startX + (word.isVertical ? 0 : i);
+                int py = word.startY - (word.isVertical ? i : 0);
+                minX = Mathf.Min(minX, px);
+                maxX = Mathf.Max(maxX, px);
+                minY = Mathf.Min(minY, py);
+                maxY = Mathf.Max(maxY, py);
+            }
+        }
+
+        int boardColumns = Mathf.Max(1, maxX - minX + 1);
+        int boardRows = Mathf.Max(1, maxY - minY + 1);
+
+        RectTransform boardRect = boardTransform as RectTransform;
+        float availableWidth = (boardRect != null && boardRect.sizeDelta.x > 100f) ? boardRect.sizeDelta.x - 48f : 780f;
+        float availableHeight = (boardRect != null && boardRect.sizeDelta.y > 100f) ? boardRect.sizeDelta.y - 48f : 610f;
+        cellSize = Mathf.Clamp(Mathf.Min(availableWidth / boardColumns, availableHeight / boardRows), 56f, 110f);
+
+        for (int i = boardTransform.childCount - 1; i >= 0; i--)
+        {
+            GameObject oldCell = boardTransform.GetChild(i).gameObject;
+            oldCell.SetActive(false);
+            Destroy(oldCell);
+        }
+
+        float offsetX = -((minX + maxX) / 2f) * cellSize;
+        float offsetY = -((minY + maxY) / 2f) * cellSize;
 
         foreach (WordData wordData in data.words)
         {
@@ -29,183 +84,460 @@ public class BoardController : MonoBehaviour
             {
                 int x = wordData.startX + (wordData.isVertical ? 0 : i);
                 int y = wordData.startY - (wordData.isVertical ? i : 0);
-                string cellName = $"Cell_{x}_{y}";
+                Vector2Int coord = new Vector2Int(x, y);
 
-                if (boardTransform.Find(cellName) != null) continue;
+                if (cellMap.ContainsKey(coord)) continue;
 
                 GameObject newCell = Instantiate(cellPrefab, boardTransform);
                 RectTransform rect = newCell.GetComponent<RectTransform>();
-                rect.anchoredPosition = new Vector2(x * cellSize, y * cellSize);
+                rect.anchoredPosition = new Vector2(x * cellSize + offsetX, y * cellSize + offsetY);
+                rect.sizeDelta = Vector2.one * (cellSize * 0.88f);
 
-                TextMeshProUGUI txt = newCell.GetComponentInChildren<TextMeshProUGUI>();
-                txt.text = wordData.word[i].ToString().ToUpper();
-                txt.gameObject.SetActive(false);
+                Image cellBg = newCell.GetComponent<Image>();
+                if (cellBg != null)
+                {
+                    Sprite hiddenSp = UITheme.LoadProSprite("tile_hidden") ?? UITheme.FallbackRoundedSprite;
+                    cellBg.sprite = hiddenSp;
+                    cellBg.type = Image.Type.Sliced;
+                    cellBg.color = Color.white;
+                    cellBg.raycastTarget = false;
+                }
+                UITheme.AddShadow(newCell, new Color(0.02f, 0.06f, 0.12f, 0.38f), new Vector2(0f, -5f));
 
-                newCell.name = cellName;
+                TextMeshProUGUI txt = newCell.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (txt != null)
+                {
+                    UITheme.ApplyCleanFont(txt);
+                    txt.text = wordData.word[i].ToString().ToUpper();
+                    txt.fontSize = Mathf.Clamp(cellSize * 0.55f, 30f, 58f);
+                    txt.color = UITheme.WoodDark;
+                    txt.fontStyle = FontStyles.Bold;
+                    txt.raycastTarget = false;
+                    txt.gameObject.SetActive(false);
+                }
+
+                newCell.name = $"Cell_{x}_{y}";
+                cellMap[coord] = newCell.transform;
+
+                Button cellBtn = newCell.GetComponent<Button>();
+                if (cellBtn == null) cellBtn = newCell.AddComponent<Button>();
+                cellBtn.transition = Selectable.Transition.None;
+                Vector2Int capturedCoord = coord;
+                cellBtn.onClick.RemoveAllListeners();
+                cellBtn.onClick.AddListener(() => OnCellClicked(capturedCoord));
+                cellBtn.interactable = false;
             }
         }
 
-        // Căn giữa lưới sau khi tạo xong
-        CenterBoard(data);
+        // Golden Bonus Tiles mode: highlight 3 distinct cells across the board
+        if (data.mode == "golden" && cellMap.Count > 0)
+        {
+            MarkSpecialModeCells(goldenCoords, "tile_golden");
+        }
+        else if (data.mode == "frost" && cellMap.Count > 0)
+        {
+            MarkSpecialModeCells(frostCoords, "tile_frost");
+        }
     }
 
-    void CenterBoard(LevelData data)
+    void MarkSpecialModeCells(HashSet<Vector2Int> targetSet, string spriteName)
     {
-        // Tìm kích thước lưới (min/max x và y)
-        int minX = int.MaxValue, maxX = int.MinValue;
-        int minY = int.MaxValue, maxY = int.MinValue;
-
-        foreach (WordData wd in data.words)
+        List<Vector2Int> coords = new List<Vector2Int>(cellMap.Keys);
+        int targetCount = Mathf.Min(3, Mathf.Max(1, coords.Count / 4));
+        int step = Mathf.Max(1, coords.Count / targetCount);
+        Sprite sp = UITheme.LoadProSprite(spriteName);
+        for (int k = 0; k < coords.Count && targetSet.Count < targetCount; k += step)
         {
-            for (int i = 0; i < wd.word.Length; i++)
+            Vector2Int gc = coords[k];
+            targetSet.Add(gc);
+            if (sp != null && cellMap.TryGetValue(gc, out Transform cellTf))
             {
-                int x = wd.startX + (wd.isVertical ? 0 : i);
-                int y = wd.startY - (wd.isVertical ? i : 0);
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
+                Image bg = cellTf.GetComponent<Image>();
+                if (bg != null)
+                {
+                    bg.sprite = sp;
+                    bg.color = Color.white;
+                }
             }
-        }
-
-        // Tính offset để căn giữa quanh (0,0) của boardTransform
-        float offsetX = -((minX + maxX) / 2f) * cellSize;
-        float offsetY = -((minY + maxY) / 2f) * cellSize;
-
-        foreach (Transform cell in boardTransform)
-        {
-            RectTransform rect = cell.GetComponent<RectTransform>();
-            rect.anchoredPosition += new Vector2(offsetX, offsetY);
         }
     }
 
-    // Cập nhật hàm để nhận thêm danh sách các nút vừa vuốt
     public void CheckAndRevealWord(string submittedWord, List<Image> selectedImages)
     {
-        // 1. Trường hợp từ này ĐÃ ĐƯỢC TÌM THẤY RỒI -> Báo sai (hoặc cảnh báo)
-        if (foundWords.Contains(submittedWord))
+        if (currentLevelData == null || currentLevelData.words == null) return;
+
+        string normalized = submittedWord.ToUpper();
+
+        if (foundWords.Contains(normalized))
         {
-            TriggerWrongEffect(selectedImages);
-            if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+            List<Transform> existingCells = GetWordCells(normalized);
+            if (existingCells.Count > 0)
+                StartCoroutine(HighlightExistingWord(existingCells));
+
+            if (gameManager != null)
+                gameManager.ShowToast("Bạn đã tìm từ này rồi!", new Color(0.45f, 0.85f, 1f));
+
+            if (SoundManager.instance != null)
+                SoundManager.instance.PlaySelect();
+
             return;
         }
 
         bool isCorrect = false;
-        List<Transform> cellsToReveal = new List<Transform>();
 
         foreach (WordData wd in currentLevelData.words)
         {
-            if (wd.word == submittedWord)
+            if (wd.word.ToUpper() == normalized)
             {
                 isCorrect = true;
-                foundWords.Add(submittedWord);
-
-                for (int i = 0; i < wd.word.Length; i++)
-                {
-                    int x = wd.startX + (wd.isVertical ? 0 : i);
-                    int y = wd.startY - (wd.isVertical ? i : 0);
-                    Transform cell = boardTransform.Find($"Cell_{x}_{y}");
-                    if (cell != null) cellsToReveal.Add(cell);
-                }
-
-                // Phát hiệu ứng hiện chữ
-                StartCoroutine(RevealWithEffect(cellsToReveal));
-
-                // Phát tiếng "Ting" báo đúng
-                if (SoundManager.instance != null) SoundManager.instance.PlayCorrect();
-
-                if (gameManager != null)
-                    gameManager.OnWordFound(submittedWord);
-
+                CompleteWord(wd, playCorrectSound: true);
                 break;
             }
         }
 
-        // 2. Trường hợp TỪ KHÔNG CÓ TRONG ĐÁP ÁN -> Báo sai
+        // TÍCH HỢP TỪ VỰNG ẨN: Kiểm tra nếu từ này không có trên bảng đáp án
         if (!isCorrect)
         {
-            TriggerWrongEffect(selectedImages);
-            if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+            bool isBonusWord = false;
+
+            if (gameManager != null)
+                isBonusWord = gameManager.CheckBonusWord(normalized);
+
+            // CHỈ chạy hiệu ứng lỗi nếu nó KHÔNG PHẢI là từ ẩn
+            if (!isBonusWord)
+            {
+                if (gameManager != null)
+                    gameManager.OnWrongAttempt();
+
+                TriggerWrongEffect(selectedImages);
+
+                if (SoundManager.instance != null)
+                    SoundManager.instance.PlayWrong();
+            }
         }
     }
 
-    // Hiệu ứng đúng: từng ô hiện ra theo thứ tự + flash xanh lá
-    IEnumerator RevealWithEffect(List<Transform> cells)
+    public int RestoreFoundWords(IEnumerable<string> savedWords)
+    {
+        if (currentLevelData == null || currentLevelData.words == null || savedWords == null) return 0;
+
+        HashSet<string> savedSet = new HashSet<string>();
+        foreach (string w in savedWords)
+        {
+            if (!string.IsNullOrWhiteSpace(w))
+                savedSet.Add(w.Trim().ToUpper());
+        }
+
+        Sprite revealedSp = UITheme.LoadProSprite("tile_revealed");
+        int restoredCount = 0;
+
+        foreach (WordData wd in currentLevelData.words)
+        {
+            string key = wd.word.ToUpper();
+            if (!savedSet.Contains(key) || foundWords.Contains(key)) continue;
+
+            foundWords.Add(key);
+            restoredCount++;
+
+            List<Transform> cells = GetWordCells(wd);
+            foreach (Transform cell in cells)
+            {
+                if (cell == null) continue;
+                TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (txt != null) txt.gameObject.SetActive(true);
+                Image bg = cell.GetComponent<Image>();
+                if (bg != null)
+                {
+                    if (revealedSp != null) bg.sprite = revealedSp;
+                    bg.color = Color.white;
+                    bg.raycastTarget = true;
+                }
+                Button cellBtn = cell.GetComponent<Button>();
+                if (cellBtn != null) cellBtn.interactable = true;
+            }
+            for (int i = 0; i < wd.word.Length; i++)
+            {
+                int x = wd.startX + (wd.isVertical ? 0 : i);
+                int y = wd.startY - (wd.isVertical ? i : 0);
+                Vector2Int c = new Vector2Int(x, y);
+                awardedGoldenCoords.Add(c);
+                awardedFrostCoords.Add(c);
+            }
+        }
+
+        return restoredCount;
+    }
+
+    void CompleteWord(WordData wd, bool playCorrectSound)
+    {
+        string key = wd.word.ToUpper();
+        if (foundWords.Contains(key)) return;
+
+        foundWords.Add(key);
+
+        int goldenBonusCount = 0;
+        int frostShatterCount = 0;
+        for (int i = 0; i < wd.word.Length; i++)
+        {
+            int x = wd.startX + (wd.isVertical ? 0 : i);
+            int y = wd.startY - (wd.isVertical ? i : 0);
+            Vector2Int c = new Vector2Int(x, y);
+            if (goldenCoords.Contains(c) && !awardedGoldenCoords.Contains(c))
+            {
+                awardedGoldenCoords.Add(c);
+                goldenBonusCount++;
+            }
+            if (frostCoords.Contains(c) && !awardedFrostCoords.Contains(c))
+            {
+                awardedFrostCoords.Add(c);
+                frostShatterCount++;
+                if (cellMap.TryGetValue(c, out Transform frostTf) && frostTf != null && gameManager != null)
+                {
+                    GameVFX.SpawnSparklesWorld(gameManager, frostTf.position, new Color(0.52f, 0.90f, 1f), 10);
+                    GameVFX.SpawnFloatingTextWorld(gameManager, frostTf.position, "+10 BĂNG!", new Color(0.58f, 0.94f, 1f));
+                }
+            }
+        }
+
+        List<Transform> cellsToReveal = GetWordCells(wd);
+        StartCoroutine(RevealWithEffect(cellsToReveal));
+        if (cellsToReveal.Count > 0 && gameManager != null)
+        {
+            Transform midCell = cellsToReveal[cellsToReveal.Count / 2];
+            if (midCell != null)
+                GameVFX.SpawnSparklesWorld(gameManager, midCell.position, goldenBonusCount > 0 ? UITheme.GoldSoft : new Color(0.45f, 0.95f, 0.65f), 9);
+        }
+
+        if (playCorrectSound)
+        {
+            if (SoundManager.instance != null) SoundManager.instance.PlayCorrect();
+            MobileHaptics.SuccessPulse();
+        }
+
+        if (gameManager != null)
+        {
+            if (goldenBonusCount > 0)
+            {
+                if (SoundManager.instance != null) SoundManager.instance.PlayGoldenChime();
+                gameManager.OnGoldenTilesCollected(goldenBonusCount * 10);
+            }
+            if (frostShatterCount > 0)
+            {
+                if (SoundManager.instance != null) SoundManager.instance.PlayFrostBreak();
+                gameManager.OnFrostTilesShattered(frostShatterCount * 10);
+            }
+            gameManager.OnWordFound(key, wd.meaning);
+        }
+    }
+
+    List<Transform> GetWordCells(string word)
+    {
+        foreach (WordData wd in currentLevelData.words)
+        {
+            if (wd.word.ToUpper() == word)
+                return GetWordCells(wd);
+        }
+        return new List<Transform>();
+    }
+
+    List<Transform> GetWordCells(WordData wd)
+    {
+        List<Transform> cells = new List<Transform>(wd.word.Length);
+        for (int i = 0; i < wd.word.Length; i++)
+        {
+            int x = wd.startX + (wd.isVertical ? 0 : i);
+            int y = wd.startY - (wd.isVertical ? i : 0);
+            if (cellMap.TryGetValue(new Vector2Int(x, y), out Transform cell) && cell != null)
+                cells.Add(cell);
+        }
+        return cells;
+    }
+
+    IEnumerator HighlightExistingWord(List<Transform> cells)
     {
         foreach (Transform cell in cells)
         {
+            if (cell == null) continue;
             Image bg = cell.GetComponent<Image>();
-            TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
-
-            txt.gameObject.SetActive(true);
-            bg.color = new Color(0.3f, 0.85f, 0.4f); // xanh lá
-
-            yield return new WaitForSeconds(0.08f);
+            if (bg != null) bg.color = UITheme.TileDuplicate;
+            StartCoroutine(PunchScale(cell, 1.12f, 0.22f));
         }
 
-        // Sau 0.4s, trả về màu trắng
-        yield return new WaitForSeconds(0.4f);
+        yield return new WaitForSeconds(0.28f);
+
         foreach (Transform cell in cells)
         {
+            if (cell == null) continue;
             Image bg = cell.GetComponent<Image>();
             if (bg != null) bg.color = Color.white;
         }
     }
 
-    // Hiệu ứng sai: rung ngang các ô đang chọn (truyền vào từ InputController)
-    public void TriggerWrongEffect(List<Image> selectedImages)
+    IEnumerator RevealWithEffect(List<Transform> cells)
     {
-        StartCoroutine(WrongShake(selectedImages));
+        Sprite correctSp = UITheme.LoadProSprite("tile_correct");
+        Sprite revealedSp = UITheme.LoadProSprite("tile_revealed");
+
+        foreach (Transform cell in cells)
+        {
+            if (cell == null) continue;
+            Image bg = cell.GetComponent<Image>();
+            TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+
+            if (txt != null) txt.gameObject.SetActive(true);
+            if (bg != null)
+            {
+                if (correctSp != null) bg.sprite = correctSp;
+                bg.color = Color.white;
+            }
+            StartCoroutine(PopInCell(cell));
+
+            yield return new WaitForSeconds(0.065f);
+        }
+
+        yield return new WaitForSeconds(0.35f);
+
+        foreach (Transform cell in cells)
+        {
+            if (cell == null) continue;
+            Image bg = cell.GetComponent<Image>();
+            if (bg != null)
+            {
+                if (revealedSp != null) bg.sprite = revealedSp;
+                bg.color = Color.white;
+                bg.raycastTarget = true;
+            }
+            Button cellBtn = cell.GetComponent<Button>();
+            if (cellBtn != null) cellBtn.interactable = true;
+        }
     }
 
-    IEnumerator WrongEffect()
+    IEnumerator PopInCell(Transform cell)
     {
-        // Fallback nếu không có selectedImages
-        yield return null;
+        if (cell == null) yield break;
+        float upDuration = 0.11f;
+        float downDuration = 0.12f;
+        float elapsed = 0f;
+
+        while (elapsed < upDuration)
+        {
+            if (cell == null) yield break;
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / upDuration));
+            cell.localScale = Vector3.one * Mathf.Lerp(0.72f, 1.18f, t);
+            yield return null;
+        }
+
+        elapsed = 0f;
+        while (elapsed < downDuration)
+        {
+            if (cell == null) yield break;
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / downDuration));
+            cell.localScale = Vector3.one * Mathf.Lerp(1.18f, 1f, t);
+            yield return null;
+        }
+
+        if (cell != null) cell.localScale = Vector3.one;
+    }
+
+    IEnumerator PunchScale(Transform target, float peakScale, float totalDuration)
+    {
+        if (target == null) yield break;
+        float half = totalDuration * 0.5f;
+        float elapsed = 0f;
+
+        while (elapsed < half)
+        {
+            if (target == null) yield break;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / half);
+            target.localScale = Vector3.one * Mathf.Lerp(1f, peakScale, t);
+            yield return null;
+        }
+
+        elapsed = 0f;
+        while (elapsed < half)
+        {
+            if (target == null) yield break;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / half);
+            target.localScale = Vector3.one * Mathf.Lerp(peakScale, 1f, t);
+            yield return null;
+        }
+
+        if (target != null) target.localScale = Vector3.one;
+    }
+
+    public void TriggerWrongEffect(List<Image> selectedImages)
+    {
+        MobileHaptics.ErrorBuzz();
+        if (wrongShakeRoutine != null)
+        {
+            StopCoroutine(wrongShakeRoutine);
+            RestoreActiveShake();
+        }
+        wrongShakeRoutine = StartCoroutine(WrongShake(selectedImages));
+    }
+
+    void RestoreActiveShake()
+    {
+        if (activeShakeImages != null && activeShakeOriginalPositions != null)
+        {
+            int count = Mathf.Min(activeShakeImages.Count, activeShakeOriginalPositions.Count);
+            for (int i = 0; i < count; i++)
+            {
+                if (activeShakeImages[i] != null)
+                {
+                    activeShakeImages[i].color = Color.white;
+                    activeShakeImages[i].GetComponent<RectTransform>().anchoredPosition = activeShakeOriginalPositions[i];
+                }
+            }
+        }
+        activeShakeImages = null;
+        activeShakeOriginalPositions = null;
+        wrongShakeRoutine = null;
     }
 
     IEnumerator WrongShake(List<Image> images)
     {
-        // 1. Lưu lại vị trí ban đầu của từng nút chữ
-        List<Vector2> originalPositions = new List<Vector2>();
-        foreach (var img in images)
+        activeShakeImages = new List<Image>(images);
+        activeShakeOriginalPositions = new List<Vector2>(images.Count);
+
+        foreach (var img in activeShakeImages)
         {
             if (img != null)
-                originalPositions.Add(img.GetComponent<RectTransform>().anchoredPosition);
+                activeShakeOriginalPositions.Add(img.GetComponent<RectTransform>().anchoredPosition);
             else
-                originalPositions.Add(Vector2.zero);
+                activeShakeOriginalPositions.Add(Vector2.zero);
         }
 
-        // 2. Flash màu đỏ
-        foreach (var img in images)
-            if (img != null) img.color = new Color(0.95f, 0.3f, 0.3f);
+        foreach (var img in activeShakeImages)
+        {
+            if (img != null)
+                img.color = new Color(0.95f, 0.3f, 0.3f);
+        }
 
-        // 3. Rung ngang
         float duration = 0.05f;
         float offset = 12f;
+
         for (int i = 0; i < 6; i++)
         {
             float dir = (i % 2 == 0) ? offset : -offset;
-            foreach (var img in images)
+
+            for (int j = 0; j < activeShakeImages.Count; j++)
             {
-                if (img != null)
+                if (activeShakeImages[j] != null)
                 {
-                    RectTransform rt = img.GetComponent<RectTransform>();
-                    rt.anchoredPosition += new Vector2(dir, 0);
+                    RectTransform rt = activeShakeImages[j].GetComponent<RectTransform>();
+                    rt.anchoredPosition = activeShakeOriginalPositions[j] + new Vector2(dir, 0f);
                 }
             }
+
             yield return new WaitForSeconds(duration);
         }
 
-        // 4. Trả về màu trắng và trả về VỊ TRÍ GỐC đã lưu
-        for (int i = 0; i < images.Count; i++)
-        {
-            if (images[i] != null)
-            {
-                images[i].color = Color.white;
-                images[i].GetComponent<RectTransform>().anchoredPosition = originalPositions[i];
-            }
-        }
+        RestoreActiveShake();
     }
 
     void Start()
@@ -217,51 +549,298 @@ public class BoardController : MonoBehaviour
             levelLetters = "ANI",
             words = new List<WordData>
             {
-                new WordData { word = "AN",  startX = 0, startY = 0, isVertical = false },
+                new WordData { word = "AN", startX = 0, startY = 0, isVertical = false },
                 new WordData { word = "AIN", startX = 0, startY = 0, isVertical = true }
             }
         };
 
         BuildBoard(testLevel);
+
         if (inputController != null)
             inputController.SetupLetters(testLevel.levelLetters);
     }
 
     public void UseHint()
     {
-        // 1. Kiểm tra xem người chơi có đủ 25 vàng không (gọi hàm từ GameManager)
-        if (gameManager != null && gameManager.SpendCoins(25))
+        if (gameManager == null || !gameManager.CanInteract) return;
+        CancelTargetHintMode();
+
+        List<Transform> hiddenCells = GetHiddenCells();
+        if (hiddenCells.Count == 0)
         {
-            // 2. Gom tất cả các ô chữ ĐANG BỊ ẨN vào một danh sách
-            List<Transform> hiddenCells = new List<Transform>();
-            foreach (Transform cell in boardTransform)
+            gameManager.ShowToast("Tất cả ô đã được mở!", new Color(0.3f, 0.85f, 0.95f));
+            return;
+        }
+
+        if (!gameManager.SpendCoins(25))
+        {
+            gameManager.PromptCoinRefill(25);
+            return;
+        }
+
+        Transform chosenCell = hiddenCells[Random.Range(0, hiddenCells.Count)];
+        RevealSingleHintCell(chosenCell);
+        gameManager.OnHintUsed();
+        gameManager.ShowToast("Gợi ý −25 vàng", new Color(1f, 0.78f, 0.2f));
+        if (SoundManager.instance != null) SoundManager.instance.PlayHint();
+
+        CheckWordsCompletedByHint();
+    }
+
+    public void UseRocketRevealWord()
+    {
+        if (gameManager == null || !gameManager.CanInteract || currentLevelData == null || currentLevelData.words == null) return;
+        CancelTargetHintMode();
+
+        WordData target = null;
+        foreach (WordData wd in currentLevelData.words)
+        {
+            if (wd == null) continue;
+            if (foundWords.Contains(wd.word.ToUpper())) continue;
+            if (target == null || wd.word.Length < target.word.Length)
+                target = wd;
+        }
+
+        if (target == null)
+        {
+            gameManager.ShowToast("Tất cả từ đã được giải!", new Color(0.3f, 0.85f, 0.95f));
+            return;
+        }
+
+        if (!gameManager.SpendCoins(60))
+        {
+            gameManager.PromptCoinRefill(60);
+            return;
+        }
+
+        gameManager.OnHintUsed();
+        gameManager.ShowToast($"Tên Lửa mở từ: {target.word} (−60 vàng)", UITheme.GoldSoft);
+        if (SoundManager.instance != null) SoundManager.instance.PlayRocket();
+        CompleteWord(target, playCorrectSound: true);
+    }
+
+    public void ToggleTargetHintMode()
+    {
+        if (gameManager == null || !gameManager.CanInteract) return;
+
+        if (isTargetingHint)
+        {
+            CancelTargetHintMode();
+            gameManager.ShowToast("Đã hủy chọn ô gợi ý", UITheme.GoldSoft);
+            return;
+        }
+
+        List<Transform> hiddenCells = GetHiddenCells();
+        if (hiddenCells.Count == 0)
+        {
+            gameManager.ShowToast("Tất cả ô đã được mở!", new Color(0.3f, 0.85f, 0.95f));
+            return;
+        }
+
+        if (gameManager.CurrentCoins < 35)
+        {
+            gameManager.PromptCoinRefill(35);
+            return;
+        }
+
+        isTargetingHint = true;
+        Sprite selSp = UITheme.LoadProSprite("tile_selectable");
+        foreach (Transform cell in hiddenCells)
+        {
+            Image bg = cell.GetComponent<Image>();
+            if (bg != null)
+            {
+                if (selSp != null) bg.sprite = selSp;
+                bg.raycastTarget = true;
+            }
+            Button btn = cell.GetComponent<Button>();
+            if (btn != null) btn.interactable = true;
+        }
+
+        if (targetPulseRoutine != null) StopCoroutine(targetPulseRoutine);
+        targetPulseRoutine = StartCoroutine(PulseSelectableCells(hiddenCells));
+        gameManager.ShowToast("Chạm vào 1 ô trống để mở chữ (−35 vàng)", UITheme.TileDuplicate);
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+    }
+
+    public void CancelTargetHintMode()
+    {
+        if (!isTargetingHint) return;
+        isTargetingHint = false;
+        if (targetPulseRoutine != null)
+        {
+            StopCoroutine(targetPulseRoutine);
+            targetPulseRoutine = null;
+        }
+
+        Sprite hiddenSp = UITheme.LoadProSprite("tile_hidden") ?? UITheme.FallbackRoundedSprite;
+        Sprite goldenSp = UITheme.LoadProSprite("tile_golden");
+        Sprite frostSp = UITheme.LoadProSprite("tile_frost");
+        foreach (var kv in cellMap)
+        {
+            Transform cell = kv.Value;
+            if (cell == null) continue;
+            cell.localScale = Vector3.one;
+            TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+            bool hidden = txt != null && !txt.gameObject.activeSelf;
+            if (hidden)
+            {
+                Image bg = cell.GetComponent<Image>();
+                if (bg != null)
+                {
+                    if (goldenCoords.Contains(kv.Key) && goldenSp != null) bg.sprite = goldenSp;
+                    else if (frostCoords.Contains(kv.Key) && frostSp != null) bg.sprite = frostSp;
+                    else bg.sprite = hiddenSp;
+                    bg.color = Color.white;
+                    bg.raycastTarget = false;
+                }
+            }
+            Button btn = cell.GetComponent<Button>();
+            if (btn != null) btn.interactable = !hidden;
+        }
+    }
+
+    void OnCellClicked(Vector2Int coord)
+    {
+        if (gameManager == null || !gameManager.CanInteract) return;
+        if (!cellMap.TryGetValue(coord, out Transform cell) || cell == null) return;
+
+        TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+        bool isHidden = txt == null || !txt.gameObject.activeSelf;
+
+        if (!isTargetingHint)
+        {
+            if (!isHidden) ShowMeaningForCoord(coord);
+            return;
+        }
+
+        if (!isHidden) return;
+
+        if (!gameManager.SpendCoins(35))
+        {
+            CancelTargetHintMode();
+            gameManager.PromptCoinRefill(35);
+            return;
+        }
+
+        CancelTargetHintMode();
+        RevealSingleHintCell(cell);
+        if (goldenCoords.Contains(coord) && !awardedGoldenCoords.Contains(coord))
+        {
+            awardedGoldenCoords.Add(coord);
+            if (SoundManager.instance != null) SoundManager.instance.PlayGoldenChime();
+            gameManager.OnGoldenTilesCollected(10);
+        }
+        if (frostCoords.Contains(coord) && !awardedFrostCoords.Contains(coord))
+        {
+            awardedFrostCoords.Add(coord);
+            if (SoundManager.instance != null) SoundManager.instance.PlayFrostBreak();
+            GameVFX.SpawnSparklesWorld(gameManager, cell.position, new Color(0.52f, 0.90f, 1f), 10);
+            gameManager.OnFrostTilesShattered(10);
+        }
+
+        gameManager.OnHintUsed();
+        gameManager.ShowToast("Mở ô chỉ định −35 vàng", UITheme.GoldSoft);
+        if (SoundManager.instance != null) SoundManager.instance.PlayHint();
+        CheckWordsCompletedByHint();
+    }
+
+    void ShowMeaningForCoord(Vector2Int coord)
+    {
+        if (currentLevelData == null || currentLevelData.words == null) return;
+        List<WordData> matches = new List<WordData>();
+        foreach (WordData wd in currentLevelData.words)
+        {
+            if (wd == null || !foundWords.Contains(wd.word.ToUpper())) continue;
+            for (int i = 0; i < wd.word.Length; i++)
+            {
+                int x = wd.startX + (wd.isVertical ? 0 : i);
+                int y = wd.startY - (wd.isVertical ? i : 0);
+                if (x == coord.x && y == coord.y)
+                {
+                    matches.Add(wd);
+                    break;
+                }
+            }
+        }
+        if (matches.Count > 0 && gameManager != null)
+            gameManager.ShowWordMeaningCard(matches);
+    }
+
+    void RevealSingleHintCell(Transform chosenCell)
+    {
+        if (chosenCell == null) return;
+        TextMeshProUGUI chosenText = chosenCell.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (chosenText != null) chosenText.gameObject.SetActive(true);
+        Image chosenBg = chosenCell.GetComponent<Image>();
+        if (chosenBg != null)
+        {
+            Sprite hintedSp = UITheme.LoadProSprite("tile_hinted");
+            if (hintedSp != null) chosenBg.sprite = hintedSp;
+            chosenBg.color = Color.white;
+            chosenBg.raycastTarget = false;
+        }
+        Button btn = chosenCell.GetComponent<Button>();
+        if (btn != null) btn.interactable = false;
+        StartCoroutine(PopInCell(chosenCell));
+    }
+
+    List<Transform> GetHiddenCells()
+    {
+        List<Transform> hiddenCells = new List<Transform>();
+        foreach (Transform cell in cellMap.Values)
+        {
+            if (cell == null) continue;
+            TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (txt != null && !txt.gameObject.activeSelf)
+                hiddenCells.Add(cell);
+        }
+        return hiddenCells;
+    }
+
+    IEnumerator PulseSelectableCells(List<Transform> cells)
+    {
+        while (isTargetingHint)
+        {
+            float scale = 1f + 0.06f * Mathf.Sin(Time.time * 6f);
+            foreach (Transform c in cells)
+            {
+                if (c == null) continue;
+                TextMeshProUGUI txt = c.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (txt != null && !txt.gameObject.activeSelf)
+                    c.localScale = Vector3.one * scale;
+            }
+            yield return null;
+        }
+    }
+
+    void CheckWordsCompletedByHint()
+    {
+        if (currentLevelData == null || currentLevelData.words == null) return;
+
+        foreach (WordData wd in currentLevelData.words)
+        {
+            string key = wd.word.ToUpper();
+            if (foundWords.Contains(key)) continue;
+
+            List<Transform> wordCells = GetWordCells(wd);
+            if (wordCells.Count != wd.word.Length) continue;
+
+            bool allRevealed = true;
+            foreach (Transform cell in wordCells)
             {
                 TextMeshProUGUI txt = cell.GetComponentInChildren<TextMeshProUGUI>(true);
-                if (txt != null && !txt.gameObject.activeSelf)
+                if (txt == null || !txt.gameObject.activeSelf)
                 {
-                    hiddenCells.Add(cell);
+                    allRevealed = false;
+                    break;
                 }
             }
 
-            // 3. Nếu còn ô ẩn, chọn ngẫu nhiên 1 ô và lật nó lên
-            if (hiddenCells.Count > 0)
+            if (allRevealed)
             {
-                int randomIndex = Random.Range(0, hiddenCells.Count);
-                Transform chosenCell = hiddenCells[randomIndex];
-
-                TextMeshProUGUI txt = chosenCell.GetComponentInChildren<TextMeshProUGUI>(true);
-                txt.gameObject.SetActive(true);
-
-                // Đổi màu nền ô chữ một chút để người chơi chú ý
-                chosenCell.GetComponent<Image>().color = new Color(0.9f, 0.9f, 0.5f);
-
-                // Phát âm thanh
-                if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+                CompleteWord(wd, playCorrectSound: true);
             }
-        }
-        else
-        {
-            Debug.Log("Không đủ tiền mua gợi ý!");
         }
     }
 }

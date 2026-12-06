@@ -2,76 +2,3638 @@
   "levels": [
     {
       "levelLetters": "AN",
+      "topic": "MẠO TỪ CƠ BẢN",
+      "mode": "normal",
+      "timeLimit": 0,
       "words": [
-        { "word": "AN", "startX": 0, "startY": 0, "isVertical": false }
+        {
+          "word": "AN",
+          "meaning": "Một (mạo từ)",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        }
       ]
     },
     {
       "levelLetters": "CAT",
+      "topic": "ĐỘNG VẬT QUEN THUỘC",
+      "mode": "normal",
+      "timeLimit": 0,
       "words": [
-        { "word": "CAT", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "AT",  "startX": 1, "startY": 0, "isVertical": true  }
+        {
+          "word": "CAT",
+          "meaning": "Con mèo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ACT",
+          "meaning": "Hành động",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
       "levelLetters": "DOGS",
+      "topic": "THÚ CƯNG ĐÁNG YÊU",
+      "mode": "frost",
+      "timeLimit": 0,
       "words": [
-        { "word": "DOG", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "GO",  "startX": 2, "startY": 0, "isVertical": true  }
+        {
+          "word": "DOGS",
+          "meaning": "Những chú chó",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "GOD",
+          "meaning": "Thần linh",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SO",
+          "meaning": "Vì vậy",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
-      "levelLetters": "GAME",
+      "levelLetters": "SNOW",
+      "topic": "MÙA ĐÔNG GIÁ LẠNH",
+      "mode": "normal",
+      "timeLimit": 0,
       "words": [
-        { "word": "GAME", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "AM",   "startX": 1, "startY": 0, "isVertical": true  }
+        {
+          "word": "SNOW",
+          "meaning": "Tuyết rơi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "NOW",
+          "meaning": "Bây giờ",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "OWN",
+          "meaning": "Sở hữu",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
       "levelLetters": "TIME",
+      "topic": "THỜI GIAN",
+      "mode": "timed",
+      "timeLimit": 90,
       "words": [
-        { "word": "TIME", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "IT",   "startX": 1, "startY": 0, "isVertical": true  }
+        {
+          "word": "TIME",
+          "meaning": "Thời gian",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "IT",
+          "meaning": "Nó",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MET",
+          "meaning": "Đã gặp",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
       "levelLetters": "STAR",
+      "topic": "BẦU TRỜI ĐÊM",
+      "mode": "blitz",
+      "timeLimit": 0,
       "words": [
-        { "word": "STAR", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "AT",   "startX": 2, "startY": 0, "isVertical": true  },
-        { "word": "RAT",  "startX": 3, "startY": 0, "isVertical": true  }
+        {
+          "word": "STAR",
+          "meaning": "Ngôi sao",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "AT",
+          "meaning": "Tại / ở",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RAT",
+          "meaning": "Con chuột",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
       "levelLetters": "BIRD",
+      "topic": "LOÀI CHIM",
+      "mode": "normal",
+      "timeLimit": 0,
       "words": [
-        { "word": "BIRD", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "BID",  "startX": 0, "startY": 0, "isVertical": true  },
-        { "word": "RID",  "startX": 2, "startY": 0, "isVertical": true  }
+        {
+          "word": "BIRD",
+          "meaning": "Con chim",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "BID",
+          "meaning": "Đấu giá",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RID",
+          "meaning": "Loại bỏ",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
-      "levelLetters": "LOVE",
+      "levelLetters": "COLD",
+      "topic": "KHÔNG KHÍ LẠNH",
+      "mode": "golden",
+      "timeLimit": 0,
       "words": [
-        { "word": "LOVE", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "LO",   "startX": 0, "startY": 0, "isVertical": true  },
-        { "word": "VOLE", "startX": 2, "startY": 0, "isVertical": true  }
+        {
+          "word": "COLD",
+          "meaning": "Lạnh giá",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OLD",
+          "meaning": "Cũ / già",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DOC",
+          "meaning": "Tài liệu / bác sĩ",
+          "startX": 1,
+          "startY": -2,
+          "isVertical": false
+        }
       ]
     },
     {
       "levelLetters": "RAIN",
+      "topic": "THỜI TIẾT",
+      "mode": "normal",
+      "timeLimit": 0,
       "words": [
-        { "word": "RAIN", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "AIR",  "startX": 1, "startY": 0, "isVertical": true  },
-        { "word": "IN",   "startX": 2, "startY": 0, "isVertical": true  }
+        {
+          "word": "RAIN",
+          "meaning": "Cơn mưa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "AIR",
+          "meaning": "Không khí",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "IN",
+          "meaning": "Ở trong",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        }
       ]
     },
     {
-      "levelLetters": "WORLD",
+      "levelLetters": "FROST",
+      "topic": "BĂNG GIÁ MÙA ĐÔNG",
+      "mode": "boss",
+      "timeLimit": 0,
       "words": [
-        { "word": "WORLD", "startX": 0, "startY": 0, "isVertical": false },
-        { "word": "OLD",   "startX": 1, "startY": 0, "isVertical": true  },
-        { "word": "ROW",   "startX": 2, "startY": 0, "isVertical": true  }
+        {
+          "word": "FROST",
+          "meaning": "Sương giá",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "FOR",
+          "meaning": "Dành cho",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SOFT",
+          "meaning": "Mềm mại",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "FORT",
+          "meaning": "Pháo đài",
+          "startX": 3,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "SANDS",
+      "topic": "CỒN CÁT SA MẠC",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SANDS",
+          "meaning": "Những bãi cát",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "SAND",
+          "meaning": "Cát",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "AND",
+          "meaning": "Và",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SAD",
+          "meaning": "Buồn bã",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "MOUSE",
+      "topic": "ĐỘNG VẬT NHỎ",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "MOUSE",
+          "meaning": "Con chuột",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "USE",
+          "meaning": "Sử dụng",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SUE",
+          "meaning": "Khởi kiện",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SUM",
+          "meaning": "Tổng số",
+          "startX": 2,
+          "startY": -1,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "HOUSE",
+      "topic": "NHÀ CỬA & GIA ĐÌNH",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "HOUSE",
+          "meaning": "Ngôi nhà",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OH",
+          "meaning": "Ồ (thán từ)",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "USE",
+          "meaning": "Sử dụng",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SHE",
+          "meaning": "Cô ấy",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "BEACH",
+      "topic": "BÃI BIỂN MÙA HÈ",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "BEACH",
+          "meaning": "Bãi biển",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "EACH",
+          "meaning": "Mỗi một",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ACHE",
+          "meaning": "Đau nhức",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CAB",
+          "meaning": "Xe taxi",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "PLANT",
+      "topic": "THỰC VẬT & XƯƠNG RỒNG",
+      "mode": "timed",
+      "timeLimit": 105,
+      "words": [
+        {
+          "word": "PLANT",
+          "meaning": "Cây cối",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "PAN",
+          "meaning": "Cái chảo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LAP",
+          "meaning": "Vòng đua",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NAP",
+          "meaning": "Giấc ngủ ngắn",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TAP",
+          "meaning": "Chạm nhẹ",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "CAMEL",
+      "topic": "LẠC ĐÀ SA MẠC",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "CAMEL",
+          "meaning": "Con lạc đà",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CAME",
+          "meaning": "Đã đến",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MEAL",
+          "meaning": "Bữa ăn",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LACE",
+          "meaning": "Dây buộc / ren",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CALM",
+          "meaning": "Bình tĩnh",
+          "startX": 4,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "CANDLE",
+      "topic": "ÁNH SÁNG ẤM ÁP",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "CANDLE",
+          "meaning": "Cây nến",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CAN",
+          "meaning": "Có thể / cái lon",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "AND",
+          "meaning": "Và",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LAND",
+          "meaning": "Vùng đất",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DEAL",
+          "meaning": "Thỏa thuận",
+          "startX": 4,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "DESERT",
+      "topic": "SA MẠC NẮNG VÀNG",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "DESERT",
+          "meaning": "Sa mạc",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "DEER",
+          "meaning": "Con hươu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SEED",
+          "meaning": "Hạt giống",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TREE",
+          "meaning": "Cái cây",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RED",
+          "meaning": "Màu đỏ",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "FRIEND",
+      "topic": "TÌNH BẠN THÂN THIẾT",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "FRIEND",
+          "meaning": "Người bạn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "FIRE",
+          "meaning": "Ngọn lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RID",
+          "meaning": "Loại bỏ",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "END",
+          "meaning": "Kết thúc",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NERD",
+          "meaning": "Mọt sách",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "SUMMER",
+      "topic": "MÙA HÈ RỰC RỠ",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SUMMER",
+          "meaning": "Mùa hè",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "SURE",
+          "meaning": "Chắc chắn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MUSE",
+          "meaning": "Nàng thơ / suy ngẫm",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "USER",
+          "meaning": "Người dùng",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SUM",
+          "meaning": "Tổng số",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "OCEANS",
+      "topic": "ĐẠI DƯƠNG BAO LA",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "OCEANS",
+          "meaning": "Các đại dương",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OCEAN",
+          "meaning": "Đại dương",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SCAN",
+          "meaning": "Quét / xem lướt",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CANE",
+          "meaning": "Cây mía / gậy",
+          "startX": 0,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "NOSE",
+          "meaning": "Cái mũi",
+          "startX": 0,
+          "startY": -4,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "SPRING",
+      "topic": "MÙA XUÂN TƯƠI MỚI",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SPRING",
+          "meaning": "Mùa xuân",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "SING",
+          "meaning": "Ca hát",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RING",
+          "meaning": "Chiếc nhẫn",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "GRIP",
+          "meaning": "Nắm chặt",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "GIN",
+          "meaning": "Rượu gin",
+          "startX": 2,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "FLOWER",
+      "topic": "HOA NỞ RỰC RỠ",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "FLOWER",
+          "meaning": "Bông hoa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "FLOW",
+          "meaning": "Dòng chảy",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "WOLF",
+          "meaning": "Con sói",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ROLE",
+          "meaning": "Vai trò",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "OWL",
+          "meaning": "Chim cú",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "GARDENS",
+      "topic": "KHU VƯỜN THẦN TIÊN",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "GARDENS",
+          "meaning": "Những khu vườn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "GARDEN",
+          "meaning": "Khu vườn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SAND",
+          "meaning": "Cát",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "READ",
+          "meaning": "Đọc sách",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "DEAR",
+          "meaning": "Thân yêu",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "NEAR",
+          "meaning": "Ở gần",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "FORESTS",
+      "topic": "RỪNG XANH BÍ ẨN",
+      "mode": "timed",
+      "timeLimit": 120,
+      "words": [
+        {
+          "word": "FORESTS",
+          "meaning": "Những khu rừng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "FOREST",
+          "meaning": "Khu rừng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ROSE",
+          "meaning": "Hoa hồng",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STORE",
+          "meaning": "Cửa hàng",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SORT",
+          "meaning": "Phân loại",
+          "startX": 0,
+          "startY": -4,
+          "isVertical": false
+        },
+        {
+          "word": "TORE",
+          "meaning": "Đã xé rách",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "KITCHEN",
+      "topic": "GÓC BẾP ẤM CÚNG",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "KITCHEN",
+          "meaning": "Nhà bếp",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ICE",
+          "meaning": "Nước đá",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TICK",
+          "meaning": "Tiếng tích tắc",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "HEN",
+          "meaning": "Gà mái",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NET",
+          "meaning": "Cái lưới",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "RAINBOW",
+      "topic": "CẦU VỒNG SAU MƯA",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "RAINBOW",
+          "meaning": "Cầu vồng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RAIN",
+          "meaning": "Cơn mưa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "BORN",
+          "meaning": "Sinh ra",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "WARN",
+          "meaning": "Cảnh báo",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "IRON",
+          "meaning": "Kim loại sắt",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "NOW",
+          "meaning": "Bây giờ",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "ROCKETS",
+      "topic": "KHÁM PHÁ BẦU TRỜI",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ROCKETS",
+          "meaning": "Những tên lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ROCKET",
+          "meaning": "Tên lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CORE",
+          "meaning": "Phần lõi",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SCORE",
+          "meaning": "Điểm số",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ORE",
+          "meaning": "Quặng kim loại",
+          "startX": 2,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "TREK",
+          "meaning": "Chuyến đi bộ dài",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "CASTLES",
+      "topic": "LÂU ĐÀI CỔ TÍCH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "CASTLES",
+          "meaning": "Những lâu đài",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CASTLE",
+          "meaning": "Lâu đài",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SALT",
+          "meaning": "Muối",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SCALE",
+          "meaning": "Cái cân / quy mô",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SALE",
+          "meaning": "Giảm giá",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "EAST",
+          "meaning": "Hướng Đông",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "MEADOWS",
+      "topic": "THẢO NGUYÊN XANH",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "MEADOWS",
+          "meaning": "Những đồng cỏ",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MEADOW",
+          "meaning": "Đồng cỏ",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DOME",
+          "meaning": "Mái vòm",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SWAM",
+          "meaning": "Đã bơi",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "AWE",
+          "meaning": "Kinh ngạc",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "WADE",
+          "meaning": "Lội nước",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "VOLCANO",
+      "topic": "ĐỈNH NÚI LỬA",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "VOLCANO",
+          "meaning": "Núi lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OVAL",
+          "meaning": "Hình bầu dục",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "COAL",
+          "meaning": "Than đá",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NOVA",
+          "meaning": "Siêu tân tinh",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LOAN",
+          "meaning": "Khoản vay",
+          "startX": 3,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "CRYSTAL",
+      "topic": "PHA LÊ LẤP LÁNH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "CRYSTAL",
+          "meaning": "Pha lê",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CAST",
+          "meaning": "Đúc / dàn diễn viên",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STAR",
+          "meaning": "Ngôi sao",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LAY",
+          "meaning": "Đặt xuống",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RAT",
+          "meaning": "Con chuột",
+          "startX": 3,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "KINGDOM",
+      "topic": "VƯƠNG QUỐC CỔ ĐẠI",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "KINGDOM",
+          "meaning": "Vương quốc",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "KING",
+          "meaning": "Đức vua",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "GOD",
+          "meaning": "Thần linh",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MIND",
+          "meaning": "Tâm trí",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "INK",
+          "meaning": "Mực viết",
+          "startX": 0,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "DIG",
+          "meaning": "Đào bới",
+          "startX": 3,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "DIAMOND",
+      "topic": "VIÊN KIM CƯƠNG",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "DIAMOND",
+          "meaning": "Kim cương",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "DINO",
+          "meaning": "Khủng long nhỏ",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MIND",
+          "meaning": "Tâm trí",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DAD",
+          "meaning": "Người bố",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ON",
+          "meaning": "Ở trên / bật",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "DIM",
+          "meaning": "Mờ ảo",
+          "startX": 3,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "MOUNTAIN",
+      "topic": "ĐỊA HÌNH HIỂM TRỞ",
+      "mode": "timed",
+      "timeLimit": 135,
+      "words": [
+        {
+          "word": "MOUNTAIN",
+          "meaning": "Ngọn núi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MAN",
+          "meaning": "Người đàn ông",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "OUT",
+          "meaning": "Bên ngoài",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "UNIT",
+          "meaning": "Đơn vị",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TAN",
+          "meaning": "Nâu rám nắng",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "INTO",
+          "meaning": "Đi vào trong",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ELEPHANT",
+      "topic": "ĐỘNG VẬT HOANG DÃ",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ELEPHANT",
+          "meaning": "Con voi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LEAP",
+          "meaning": "Nhảy vọt",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PAN",
+          "meaning": "Cái chảo",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "HAT",
+          "meaning": "Cái mũ",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NET",
+          "meaning": "Cái lưới",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TEN",
+          "meaning": "Số mười",
+          "startX": 7,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "TREASURE",
+      "topic": "KHO BÁU HUYỀN THOẠI",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "TREASURE",
+          "meaning": "Kho báu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "TREE",
+          "meaning": "Cái cây",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STAR",
+          "meaning": "Ngôi sao",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "EAST",
+          "meaning": "Hướng Đông",
+          "startX": 7,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "EAR",
+          "meaning": "Cái tai",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "REST",
+          "meaning": "Nghỉ ngơi",
+          "startX": 4,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "CHAMPION",
+      "topic": "NHÀ VÔ ĐỊCH",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "CHAMPION",
+          "meaning": "Nhà vô địch",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CAMP",
+          "meaning": "Khu cắm trại",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MAIN",
+          "meaning": "Chủ yếu",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ION",
+          "meaning": "Hạt ion",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NAP",
+          "meaning": "Giấc ngủ ngắn",
+          "startX": 7,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PAIN",
+          "meaning": "Nỗi đau",
+          "startX": 0,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "BUTTERFLY",
+      "topic": "CÔN TRÙNG KỲ DIỆU",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "BUTTERFLY",
+          "meaning": "Con bướm",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "BUT",
+          "meaning": "Nhưng mà",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TUB",
+          "meaning": "Cái chậu",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ELF",
+          "meaning": "Yêu tinh nhỏ",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RUT",
+          "meaning": "Lối mòn",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "FLY",
+          "meaning": "Bay lượn",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ADVENTURE",
+      "topic": "HÀNH TRÌNH ĐỈNH CAO",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ADVENTURE",
+          "meaning": "Cuộc phiêu lưu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "DART",
+          "meaning": "Phi tiêu",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "EARN",
+          "meaning": "Kiếm được",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "NUT",
+          "meaning": "Quả hạch",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TRUE",
+          "meaning": "Chân thật",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RENT",
+          "meaning": "Thuê mướn",
+          "startX": 7,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ISLAND",
+      "topic": "HÒN ĐẢO XANH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ISLAND",
+          "meaning": "Hòn đảo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LAND",
+          "meaning": "Đất liền",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SAIL",
+          "meaning": "Cánh buồm",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "SAID",
+          "meaning": "Đã nói",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "SAND",
+          "meaning": "Cát biển",
+          "startX": -1,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "ANCHOR",
+      "topic": "MỎ NEO TÀU THỦY",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ANCHOR",
+          "meaning": "Mỏ neo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CORN",
+          "meaning": "Ngô bắp",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ARCH",
+          "meaning": "Vòm cung",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "HORN",
+          "meaning": "Sừng / còi tàu",
+          "startX": 1,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "ROACH",
+          "meaning": "Cá giếc / con gián",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "HARBOR",
+      "topic": "BẾN CẢNG BÌNH YÊN",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "HARBOR",
+          "meaning": "Bến cảng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ORB",
+          "meaning": "Quả cầu ngọc",
+          "startX": 2,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "BOAR",
+          "meaning": "Lợn rừng",
+          "startX": 5,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "ROAR",
+          "meaning": "Tiếng sóng gầm",
+          "startX": 4,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "OAR",
+          "meaning": "Mái chèo",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "WHALES",
+      "topic": "CÁ VOI KHỔNG LỒ",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "WHALES",
+          "meaning": "Đàn cá voi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "WASH",
+          "meaning": "Rửa sạch",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "WHALE",
+          "meaning": "Cá voi",
+          "startX": -1,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "SHALE",
+          "meaning": "Đá phiến",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SEAL",
+          "meaning": "Hải cẩu",
+          "startX": 2,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "HEAL",
+          "meaning": "Chữa lành",
+          "startX": 3,
+          "startY": -2,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "PIRATE",
+      "topic": "KHO BÁU CƯỚP BIỂN",
+      "mode": "timed",
+      "timeLimit": 150,
+      "words": [
+        {
+          "word": "PIRATE",
+          "meaning": "Cướp biển",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RATE",
+          "meaning": "Tốc độ / tỷ lệ",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PAIR",
+          "meaning": "Một cặp",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PART",
+          "meaning": "Một phần",
+          "startX": 4,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "TEAR",
+          "meaning": "Giọt lệ",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "TRAP",
+          "meaning": "Cạm bẫy",
+          "startX": 2,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "TURTLE",
+      "topic": "RÙA BIỂN ĐẠI DƯƠNG",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "TURTLE",
+          "meaning": "Rùa biển",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RULE",
+          "meaning": "Quy luật",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TRUE",
+          "meaning": "Chân thật",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "UTTER",
+          "meaning": "Hoàn toàn / thốt ra",
+          "startX": -4,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "LURE",
+          "meaning": "Thu hút",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LET",
+          "meaning": "Để cho",
+          "startX": -2,
+          "startY": 1,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "MARINE",
+      "topic": "SINH VẬT BIỂN",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "MARINE",
+          "meaning": "Thuộc biển cả",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RAIN",
+          "meaning": "Cơn mưa",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MAIN",
+          "meaning": "Chính yếu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MINER",
+          "meaning": "Thợ lặn / thợ mỏ",
+          "startX": 4,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "NAME",
+          "meaning": "Tên gọi",
+          "startX": 2,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "REMAIN",
+          "meaning": "Còn lại",
+          "startX": 4,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "LAGOON",
+      "topic": "ĐẦM PHÁ NGỌC BÍCH",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "LAGOON",
+          "meaning": "Đầm phá ven biển",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LOG",
+          "meaning": "Khúc gỗ trôi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LOAN",
+          "meaning": "Khoản vay",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "GOAL",
+          "meaning": "Mục tiêu",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ALONG",
+          "meaning": "Dọc theo",
+          "startX": -4,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "SAILOR",
+      "topic": "THỦY THỦ ĐOÀN",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SAILOR",
+          "meaning": "Thủy thủ",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OAR",
+          "meaning": "Mái chèo",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "SAIL",
+          "meaning": "Căng buồm",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "SOIL",
+          "meaning": "Đất liền",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": false
+        },
+        {
+          "word": "SOLAR",
+          "meaning": "Mặt trời",
+          "startX": 6,
+          "startY": 5,
+          "isVertical": true
+        },
+        {
+          "word": "RAIL",
+          "meaning": "Lan can tàu",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "DOLPHINS",
+      "topic": "VƯƠNG QUỐC CÁ HEO",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "DOLPHINS",
+          "meaning": "Đàn cá heo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "SHIP",
+          "meaning": "Con tàu",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "LION",
+          "meaning": "Sư tử",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "HOLD",
+          "meaning": "Nắm giữ",
+          "startX": 0,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "POLISH",
+          "meaning": "Đánh bóng",
+          "startX": 4,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "POND",
+          "meaning": "Hồ nước",
+          "startX": -1,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "DOLPHIN",
+          "meaning": "Cá heo",
+          "startX": -4,
+          "startY": -3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "PLANETS",
+      "topic": "HỆ MẶT TRỜI",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "PLANETS",
+          "meaning": "Các hành tinh",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LATE",
+          "meaning": "Muộn",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PLANE",
+          "meaning": "Phi cơ",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "STEAL",
+          "meaning": "Lén lấy",
+          "startX": -1,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "PLANET",
+          "meaning": "Hành tinh",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": false
+        },
+        {
+          "word": "PLANTS",
+          "meaning": "Thực vật",
+          "startX": -3,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "COMETS",
+      "topic": "SAO CHỔI LẤP LÁNH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "COMETS",
+          "meaning": "Những sao chổi",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MOST",
+          "meaning": "Phần lớn",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "COME",
+          "meaning": "Đi tới",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "COMET",
+          "meaning": "Sao chổi",
+          "startX": 4,
+          "startY": 4,
+          "isVertical": true
+        },
+        {
+          "word": "STEM",
+          "meaning": "Nhánh gốc",
+          "startX": 1,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "SOME",
+          "meaning": "Một vài",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "ORBITS",
+      "topic": "QUỸ ĐẠO VŨ TRỤ",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ORBITS",
+          "meaning": "Các quỹ đạo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "BIT",
+          "meaning": "Hạt nhỏ",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ORBIT",
+          "meaning": "Quỹ đạo",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RIOT",
+          "meaning": "Sôi động",
+          "startX": 4,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "SORT",
+          "meaning": "Phân loại",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STIR",
+          "meaning": "Khuấy động",
+          "startX": 1,
+          "startY": 3,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ROCKETS",
+      "topic": "TÊN LỬA KHÔNG GIAN",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ROCKETS",
+          "meaning": "Những tên lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "CORE",
+          "meaning": "Lõi hạt nhân",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ROCKET",
+          "meaning": "Tên lửa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STROKE",
+          "meaning": "Chuyển động / nét vẽ",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "STORE",
+          "meaning": "Lưu trữ",
+          "startX": -1,
+          "startY": -5,
+          "isVertical": false
+        },
+        {
+          "word": "SCORE",
+          "meaning": "Điểm số",
+          "startX": -1,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "ECLIPSE",
+      "topic": "NHẬT THỰC HUYỀN BÍ",
+      "mode": "timed",
+      "timeLimit": 165,
+      "words": [
+        {
+          "word": "ECLIPSE",
+          "meaning": "Nhật thực",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ICE",
+          "meaning": "Băng giá",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "SLICE",
+          "meaning": "Mảnh cắt",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SLEEP",
+          "meaning": "Giấc ngủ",
+          "startX": 2,
+          "startY": -4,
+          "isVertical": false
+        },
+        {
+          "word": "PIECE",
+          "meaning": "Mảnh ghép",
+          "startX": 4,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "PILE",
+          "meaning": "Chồng lớp",
+          "startX": 6,
+          "startY": 3,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "METEORS",
+      "topic": "MƯA SAO BĂNG",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "METEORS",
+          "meaning": "Những thiên thạch",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MORE",
+          "meaning": "Nhiều hơn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "METER",
+          "meaning": "Đơn vị mét",
+          "startX": 3,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "METEOR",
+          "meaning": "Thiên thạch",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "REMOTE",
+          "meaning": "Xa xôi",
+          "startX": 1,
+          "startY": 5,
+          "isVertical": true
+        },
+        {
+          "word": "STORE",
+          "meaning": "Kho lưu trữ",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "NEBULAS",
+      "topic": "TINH VÂN RỰC RỠ",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "NEBULAS",
+          "meaning": "Các tinh vân",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "BLUE",
+          "meaning": "Sắc xanh lam",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LEAN",
+          "meaning": "Nghiêng mình",
+          "startX": 0,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "UNABLE",
+          "meaning": "Không thể",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "SEAL",
+          "meaning": "Con dấu",
+          "startX": -1,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "NEBULA",
+          "meaning": "Tinh vân",
+          "startX": 7,
+          "startY": -1,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "GRAVITY",
+      "topic": "TRỌNG LỰC VŨ TRỤ",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "GRAVITY",
+          "meaning": "Trọng lực",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "AIR",
+          "meaning": "Không khí",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RAY",
+          "meaning": "Tia sáng",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "TRAY",
+          "meaning": "Khay đĩa",
+          "startX": 6,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "GRAY",
+          "meaning": "Màu xám",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "GRIT",
+          "meaning": "Ý chí bền bỉ",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "STARDUST",
+      "topic": "BỤI SAO LẤP LÁNH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "STARDUST",
+          "meaning": "Bụi sao",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "DUST",
+          "meaning": "Bụi vũ trụ",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "STARS",
+          "meaning": "Muôn vì sao",
+          "startX": 2,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "RUST",
+          "meaning": "Gỉ sắt",
+          "startX": -3,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "TRUST",
+          "meaning": "Niềm tin",
+          "startX": -3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "START",
+          "meaning": "Khởi hành",
+          "startX": -1,
+          "startY": -1,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ASTRONAUT",
+      "topic": "PHI HÀNH GIA HUYỀN THOẠI",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ASTRONAUT",
+          "meaning": "Phi hành gia",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "TOUR",
+          "meaning": "Hành trình",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ROAST",
+          "meaning": "Rang cháy",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "STAR",
+          "meaning": "Ngôi sao",
+          "startX": -3,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "SATURN",
+          "meaning": "Sao Thổ",
+          "startX": -3,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "TOAST",
+          "meaning": "Bánh nướng",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "TRUST",
+          "meaning": "Tin cậy",
+          "startX": -4,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "BLOSSOM",
+      "topic": "HOA NỞ RỰC RỠ",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "BLOSSOM",
+          "meaning": "Đóa hoa nở rộ",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MOB",
+          "meaning": "Đám đông",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "BLOOM",
+          "meaning": "Nở hoa",
+          "startX": 2,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "LOSS",
+          "meaning": "Mất mát",
+          "startX": 5,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "SOLO",
+          "meaning": "Đơn ca / một mình",
+          "startX": -3,
+          "startY": 1,
+          "isVertical": false
+        },
+        {
+          "word": "MOSS",
+          "meaning": "Rêu xanh",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "LANTERN",
+      "topic": "ĐÈN LỒNG ĐÊM HỘI",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "LANTERN",
+          "meaning": "Chiếc đèn lồng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LATE",
+          "meaning": "Muộn màng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "LEARN",
+          "meaning": "Học hỏi",
+          "startX": -1,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "RENTAL",
+          "meaning": "Cho thuê",
+          "startX": 5,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "EARN",
+          "meaning": "Kiếm được",
+          "startX": 2,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "NEAR",
+          "meaning": "Ở gần",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "GARDENS",
+      "topic": "KHU VƯỜN MÙA XUÂN",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "GARDENS",
+          "meaning": "Những khu vườn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "SAND",
+          "meaning": "Cát mịn",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "RANGE",
+          "meaning": "Phạm vi / dãy núi",
+          "startX": 5,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "GARDEN",
+          "meaning": "Khu vườn",
+          "startX": -2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "GRAND",
+          "meaning": "Hùng vĩ",
+          "startX": -2,
+          "startY": -2,
+          "isVertical": true
+        },
+        {
+          "word": "DANGER",
+          "meaning": "Nguy hiểm",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "TEMPLES",
+      "topic": "NGÔI ĐỀN CỔ KÍNH",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "TEMPLES",
+          "meaning": "Những ngôi đền",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "STEP",
+          "meaning": "Bước chân",
+          "startX": 0,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "STEEL",
+          "meaning": "Thép cứng",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MELTS",
+          "meaning": "Tan chảy",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TEMPLE",
+          "meaning": "Ngôi đền",
+          "startX": -5,
+          "startY": -1,
+          "isVertical": false
+        },
+        {
+          "word": "SLEEP",
+          "meaning": "Giấc ngủ",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "SILENCE",
+      "topic": "TĨNH LẶNG THANH BÌNH",
+      "mode": "timed",
+      "timeLimit": 180,
+      "words": [
+        {
+          "word": "SILENCE",
+          "meaning": "Sự tĩnh lặng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ICE",
+          "meaning": "Băng giá",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SLICE",
+          "meaning": "Lát cắt",
+          "startX": -3,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "LINE",
+          "meaning": "Đường thẳng",
+          "startX": -1,
+          "startY": -1,
+          "isVertical": true
+        },
+        {
+          "word": "NICE",
+          "meaning": "Tốt đẹp",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SINCE",
+          "meaning": "Kể từ khi",
+          "startX": -3,
+          "startY": -2,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "HARMONY",
+      "topic": "HÒA QUYỆN THIÊN NHIÊN",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "HARMONY",
+          "meaning": "Sự hài hòa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "ARMY",
+          "meaning": "Đội quân",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "HARM",
+          "meaning": "Tổn hại",
+          "startX": -2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "ROAM",
+          "meaning": "Lang thang",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "MANOR",
+          "meaning": "Trang viên",
+          "startX": -1,
+          "startY": -1,
+          "isVertical": true
+        },
+        {
+          "word": "MAYOR",
+          "meaning": "Thị trưởng",
+          "startX": 2,
+          "startY": 4,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "SUNRISE",
+      "topic": "BÌNH MINH ĐỎ THẮM",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SUNRISE",
+          "meaning": "Bình minh",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RISE",
+          "meaning": "Mọc lên",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "RUINS",
+          "meaning": "Di tích",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "RINSES",
+          "meaning": "Rửa sạch",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SIREN",
+          "meaning": "Còi báo / mỹ nhân ngư",
+          "startX": 0,
+          "startY": -4,
+          "isVertical": false
+        },
+        {
+          "word": "NURSE",
+          "meaning": "Y tá",
+          "startX": 3,
+          "startY": -2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "PETALS",
+      "topic": "CÁNH HOA RƠI",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "PETALS",
+          "meaning": "Những cánh hoa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "TALE",
+          "meaning": "Câu chuyện",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PETAL",
+          "meaning": "Cánh hoa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PLATES",
+          "meaning": "Những chiếc đĩa",
+          "startX": -2,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "LEAST",
+          "meaning": "Ít nhất",
+          "startX": 5,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "SLATE",
+          "meaning": "Đá phiến",
+          "startX": 1,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "AUTUMNS",
+      "topic": "SẮC THU DỊU DÀNG",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "AUTUMNS",
+          "meaning": "Những mùa thu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "TUNA",
+          "meaning": "Cá ngừ",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "MUST",
+          "meaning": "Phải làm",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "AUNTS",
+          "meaning": "Các cô dì",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "AUTUMN",
+          "meaning": "Mùa thu",
+          "startX": 0,
+          "startY": -2,
+          "isVertical": true
+        },
+        {
+          "word": "STUN",
+          "meaning": "Làm kinh ngạc",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "FESTIVAL",
+      "topic": "LỄ HỘI ANH ĐÀO",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "FESTIVAL",
+          "meaning": "Lễ hội mùa hoa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LEAF",
+          "meaning": "Chiếc lá",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "FEAST",
+          "meaning": "Bữa tiệc lớn",
+          "startX": 1,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "SAIL",
+          "meaning": "Cánh buồm",
+          "startX": 4,
+          "startY": -2,
+          "isVertical": true
+        },
+        {
+          "word": "VITALS",
+          "meaning": "Bộ phận thiết yếu",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": false
+        },
+        {
+          "word": "STEAL",
+          "meaning": "Đánh cắp",
+          "startX": 2,
+          "startY": -4,
+          "isVertical": true
+        },
+        {
+          "word": "VITAL",
+          "meaning": "Quan trọng",
+          "startX": 0,
+          "startY": -5,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "SUMMITS",
+      "topic": "ĐỈNH NÚI TRONG MÂY",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "SUMMITS",
+          "meaning": "Những đỉnh cao",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MUST",
+          "meaning": "Cần phải",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SUMMIT",
+          "meaning": "Đỉnh cao nhất",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SUITS",
+          "meaning": "Bộ trang phục",
+          "startX": 2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "MIST",
+          "meaning": "Làn sương nhẹ",
+          "startX": 5,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "MISTS",
+          "meaning": "Màn sương mù",
+          "startX": 4,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "KINGDOMS",
+      "topic": "VƯƠNG QUỐC TRÊN MÂY",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "KINGDOMS",
+          "meaning": "Các vương quốc",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "MIND",
+          "meaning": "Tâm trí",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "KINGS",
+          "meaning": "Các vị vua",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "DOING",
+          "meaning": "Đang làm",
+          "startX": 5,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "KINGDOM",
+          "meaning": "Vương quốc",
+          "startX": 2,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "SONG",
+          "meaning": "Bài hát",
+          "startX": 7,
+          "startY": -2,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "MIRACLES",
+      "topic": "PHÉP MÀU BẦU TRỜI",
+      "mode": "frost",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "MIRACLES",
+          "meaning": "Những phép màu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RACE",
+          "meaning": "Cuộc đua",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CLAIMS",
+          "meaning": "Lời khẳng định",
+          "startX": 4,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CLEAR",
+          "meaning": "Trong trẻo",
+          "startX": 6,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "MIRACLE",
+          "meaning": "Điều kỳ diệu",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SMILE",
+          "meaning": "Nụ cười",
+          "startX": 3,
+          "startY": -4,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "RAINBOWS",
+      "topic": "CẦU VỒNG BẢY SẮC",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "RAINBOWS",
+          "meaning": "Những cầu vồng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "BORN",
+          "meaning": "Ra đời",
+          "startX": 0,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "SNOW",
+          "meaning": "Tuyết trắng",
+          "startX": 3,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "BRAINS",
+          "meaning": "Trí tuệ",
+          "startX": 7,
+          "startY": 5,
+          "isVertical": true
+        },
+        {
+          "word": "RAINBOW",
+          "meaning": "Cầu vồng",
+          "startX": -4,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "ROBIN",
+          "meaning": "Chim cổ đỏ",
+          "startX": -4,
+          "startY": -1,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "SPLENDOR",
+      "topic": "ÁNH SÁNG LỘNG LẪY",
+      "mode": "timed",
+      "timeLimit": 195,
+      "words": [
+        {
+          "word": "SPLENDOR",
+          "meaning": "Vẻ huy hoàng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "OPEN",
+          "meaning": "Mở rộng",
+          "startX": 1,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "ROPE",
+          "meaning": "Sợi dây thừng",
+          "startX": 3,
+          "startY": 3,
+          "isVertical": true
+        },
+        {
+          "word": "SPEND",
+          "meaning": "Chi tiêu / dành thời gian",
+          "startX": -2,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "RESPOND",
+          "meaning": "Hồi đáp",
+          "startX": -2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "PERSON",
+          "meaning": "Con người",
+          "startX": 1,
+          "startY": 3,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "RADIANCE",
+      "topic": "HÀO QUANG RỰC RỠ",
+      "mode": "blitz",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "RADIANCE",
+          "meaning": "Ánh hào quang",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "RAIN",
+          "meaning": "Cơn mưa",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "CRANE",
+          "meaning": "Chim sếu",
+          "startX": 6,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DANCER",
+          "meaning": "Vũ công",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DANCE",
+          "meaning": "Khiêu vũ",
+          "startX": 4,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "IDEA",
+          "meaning": "Ý tưởng",
+          "startX": 1,
+          "startY": 3,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "ETERNITY",
+      "topic": "TRƯỜNG TỒN VĨNH CỬU",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "ETERNITY",
+          "meaning": "Sự vĩnh hằng",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "TINY",
+          "meaning": "Nhỏ bé",
+          "startX": 1,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RENT",
+          "meaning": "Thuê mướn",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "ENTIRE",
+          "meaning": "Toàn bộ",
+          "startX": 0,
+          "startY": 5,
+          "isVertical": true
+        },
+        {
+          "word": "TREE",
+          "meaning": "Cây cổ thụ",
+          "startX": 0,
+          "startY": 3,
+          "isVertical": false
+        },
+        {
+          "word": "ENTITY",
+          "meaning": "Thực thể",
+          "startX": 0,
+          "startY": 5,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "DAYLIGHT",
+      "topic": "BAN MAI RẠNG NGỜI",
+      "mode": "golden",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "DAYLIGHT",
+          "meaning": "Ánh sáng ban ngày",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "GLAD",
+          "meaning": "Vui mừng",
+          "startX": 1,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "LADY",
+          "meaning": "Quý cô",
+          "startX": 3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "TAIL",
+          "meaning": "Cái đuôi",
+          "startX": 7,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "DAILY",
+          "meaning": "Hàng ngày",
+          "startX": -1,
+          "startY": -3,
+          "isVertical": false
+        },
+        {
+          "word": "LIGHT",
+          "meaning": "Ánh sáng",
+          "startX": -1,
+          "startY": 2,
+          "isVertical": false
+        }
+      ]
+    },
+    {
+      "levelLetters": "LEGENDS",
+      "topic": "HUYỀN THOẠI ĐỈNH CAO",
+      "mode": "normal",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "LEGENDS",
+          "meaning": "Những huyền thoại",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "LENDS",
+          "meaning": "Cho mượn",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "SEED",
+          "meaning": "Hạt giống",
+          "startX": 3,
+          "startY": 1,
+          "isVertical": true
+        },
+        {
+          "word": "LEGEND",
+          "meaning": "Huyền thoại",
+          "startX": -4,
+          "startY": -2,
+          "isVertical": false
+        },
+        {
+          "word": "NEEDS",
+          "meaning": "Nhu cầu",
+          "startX": -3,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "EDGE",
+          "meaning": "Rìa cạnh",
+          "startX": 1,
+          "startY": 3,
+          "isVertical": true
+        }
+      ]
+    },
+    {
+      "levelLetters": "PARADISE",
+      "topic": "THIÊN ĐƯỜNG TRÊN MÂY",
+      "mode": "boss",
+      "timeLimit": 0,
+      "words": [
+        {
+          "word": "PARADISE",
+          "meaning": "Thiên đường",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": false
+        },
+        {
+          "word": "PRIDE",
+          "meaning": "Niềm tự hào",
+          "startX": 0,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RAPID",
+          "meaning": "Nhanh chóng",
+          "startX": 2,
+          "startY": 0,
+          "isVertical": true
+        },
+        {
+          "word": "RAISE",
+          "meaning": "Nâng lên",
+          "startX": 5,
+          "startY": 2,
+          "isVertical": true
+        },
+        {
+          "word": "PRAISE",
+          "meaning": "Lời ngợi khen",
+          "startX": 4,
+          "startY": 2,
+          "isVertical": false
+        },
+        {
+          "word": "SPREAD",
+          "meaning": "Lan tỏa",
+          "startX": -3,
+          "startY": -4,
+          "isVertical": false
+        },
+        {
+          "word": "DEAR",
+          "meaning": "Thân mến",
+          "startX": -3,
+          "startY": -1,
+          "isVertical": false
+        }
       ]
     }
   ]

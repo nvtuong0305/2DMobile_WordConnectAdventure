@@ -1,18 +1,28 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Sound UI")]
+    public UnityEngine.UI.Image bgmButtonImage; // Nút Nhạc
+    public UnityEngine.UI.Image sfxButtonImage; // Nút Âm thanh
+
+    [Header("Bonus Words System")]
+    public TextAsset dictionaryFile;
+    public int bonusCoinReward = 5;
+
+    private HashSet<string> validDictionary = new HashSet<string>();
+    private HashSet<string> foundBonusWords = new HashSet<string>();
+
     [Header("References")]
     public BoardController boardController;
     public InputController inputController;
 
-    // --- BIẾN MỚI: NHẬN FILE DỮ LIỆU JSON ---
     [Header("Level Data")]
     public TextAsset levelDatabaseFile;
-    // ----------------------------------------
 
     [Header("World Settings")]
     public UnityEngine.UI.Image gameplayBackground;
@@ -33,14 +43,67 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI winText;
     public Button nextLevelButton;
 
+    [Header("Tutorial & Level Info")]
+    public TextMeshProUGUI levelInfoText;
+    public GameObject hintTutorialObj;
+
     private List<LevelData> allLevels;
     private int currentLevelIndex = 0;
     private int totalWords = 0;
     private int foundWords = 0;
+    private int displayedCoins = 0;
+    private int currentCombo = 0;
+    private int maxCombo = 0;
+    private int comboBonusCoins = 0;
+    private int goldenTilesBonusCoins = 0;
+    private int hintsUsedThisLevel = 0;
+    private int lastClearReward = 0;
+    private bool hasDoubledWinReward = false;
+    private const float BlitzWindow = 12f;
+    private float blitzTimer = 0f;
+    private int blitzStreak = 0;
+    private int lastTimerTickSec = -1;
+    private bool isPaused;
+    private bool isBonusPopupOpen;
+    private bool levelFinished;
+    private bool isTimeUp;
+    private bool isDailyChallengeRun;
+    private float remainingTime;
+    private float totalTimeLimit;
+    private List<string> foundMainWordList = new List<string>();
+    private TextMeshProUGUI toastText;
+    private CanvasGroup toastGroup;
+    private Coroutine toastRoutine;
+    private Coroutine coinAnimRoutine;
+    private GameplayUIPolish uiPolish;
+
+    public bool CanInteract => !isPaused && !isBonusPopupOpen && !levelFinished && !isTimeUp;
+    public IReadOnlyCollection<string> FoundBonusWords => foundBonusWords;
+    public int CurrentCoins => currentCoins;
+    public int CurrentLevelIndex => currentLevelIndex;
+    public int LastEarnedStars { get; private set; }
+    public bool IsTimedMode { get; private set; }
+    public bool IsBlitzMode { get; private set; }
+    public float RemainingTime => remainingTime;
+    public float TotalTimeLimit => totalTimeLimit;
+    public LevelData ActiveLevelData => (allLevels != null && currentLevelIndex >= 0 && currentLevelIndex < allLevels.Count) ? allLevels[currentLevelIndex] : null;
 
     void Start()
     {
-        // --- LOGIC MỚI: ĐỌC DỮ LIỆU TỪ JSON ---
+        Input.multiTouchEnabled = false;
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 120;
+
+        if (dictionaryFile != null)
+        {
+            string[] words = dictionaryFile.text.Split(new[] { '\r', '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (string w in words)
+            {
+                validDictionary.Add(w.Trim().ToUpper());
+            }
+            Debug.Log($"📚 Đã nạp {validDictionary.Count} từ vựng vào bộ nhớ.");
+        }
+
         if (levelDatabaseFile != null)
         {
             LevelCollection collection = JsonUtility.FromJson<LevelCollection>(levelDatabaseFile.text);
@@ -58,91 +121,617 @@ public class GameManager : MonoBehaviour
             Debug.LogError("⚠ CẢNH BÁO: Bạn chưa kéo file JSON vào ô Level Database File trong GameManager!");
             allLevels = new List<LevelData>();
         }
-        // --------------------------------------
 
         if (winPanel != null) winPanel.SetActive(false);
+        if (pausePanel != null) pausePanel.SetActive(false);
         if (nextLevelButton != null) nextLevelButton.onClick.AddListener(LoadNextLevel);
 
         currentLevelIndex = PlayerPrefs.GetInt("SelectedLevel", 0);
-
         currentCoins = PlayerPrefs.GetInt("Coins", 100);
-        UpdateCoinUI();
+        displayedCoins = currentCoins;
+        UpdateCoinUI(animate: false);
+
+        uiPolish = gameObject.GetComponent<GameplayUIPolish>();
+        if (uiPolish == null) uiPolish = gameObject.AddComponent<GameplayUIPolish>();
+        uiPolish.Initialize(this);
+        UpdateAudioUI();
 
         LoadLevel(currentLevelIndex);
     }
 
     void LoadLevel(int index)
     {
-        int worldIndex = index / 10;
-
-        if (worldIndex >= worldBackgrounds.Length)
+        if (allLevels == null || allLevels.Count == 0)
         {
-            worldIndex = worldBackgrounds.Length - 1;
-        }
-
-        if (gameplayBackground != null && worldBackgrounds.Length > 0)
-        {
-            gameplayBackground.sprite = worldBackgrounds[worldIndex];
-        }
-
-        if (index >= allLevels.Count)
-        {
-            Debug.Log("🎊 Đã chơi hết tất cả màn!");
+            Debug.LogError("Không có dữ liệu màn chơi hợp lệ.");
+            ShowToast("Không thể tải dữ liệu màn chơi", new Color(1f, 0.4f, 0.35f));
             return;
         }
 
+        if (index < 0 || index >= allLevels.Count)
+        {
+            PlayerPrefs.SetInt("SelectedLevel", Mathf.Clamp(index, 0, allLevels.Count - 1));
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("LevelSelection");
+            return;
+        }
+
+        // Đồng bộ nền màn chơi 100% theo 8 chương bản đồ
+        int worldIndex = Mathf.Clamp(index / 10, 0, 7);
+        if (gameplayBackground != null)
+        {
+            string[] proWorldNames = { "bg_world_1_snow", "bg_world_2_desert", "bg_world_3_forest", "bg_world_4_volcano", "bg_world_5_ocean", "bg_world_6_cosmos", "bg_world_7_sakura", "bg_world_8_sky" };
+            Sprite proBg = UITheme.LoadProSprite(proWorldNames[worldIndex]);
+            if (proBg != null)
+            {
+                gameplayBackground.sprite = proBg;
+                gameplayBackground.color = Color.white;
+            }
+            else if (worldBackgrounds != null && worldBackgrounds.Length > 0)
+            {
+                int fallbackIdx = Mathf.Clamp(worldIndex, 0, worldBackgrounds.Length - 1);
+                gameplayBackground.sprite = worldBackgrounds[fallbackIdx];
+            }
+        }
+
         if (winPanel != null) winPanel.SetActive(false);
+        if (winConfetti != null) winConfetti.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        levelFinished = false;
+        isPaused = false;
+        isBonusPopupOpen = false;
+        isTimeUp = false;
+        currentCombo = 0;
+        maxCombo = 0;
+        comboBonusCoins = 0;
+        goldenTilesBonusCoins = 0;
+        hintsUsedThisLevel = 0;
+        lastClearReward = 0;
+        hasDoubledWinReward = false;
+        isDailyChallengeRun = PlayerPrefs.GetInt(PlayerProfile.KeyIsDailyRun, 0) == 1;
+        Time.timeScale = 1f;
+        if (inputController != null) inputController.SetInteractionEnabled(true);
 
         LevelData level = allLevels[index];
         foundWords = 0;
         totalWords = level.words.Count;
 
-        boardController.BuildBoard(level);
-        inputController.SetupLetters(level.levelLetters);
+        IsTimedMode = (level.mode == "timed" && level.timeLimit > 0);
+        IsBlitzMode = (level.mode == "blitz");
+        totalTimeLimit = IsTimedMode ? level.timeLimit : 0f;
+        remainingTime = totalTimeLimit;
+        lastTimerTickSec = -1;
+        blitzTimer = 0f;
+        blitzStreak = 0;
 
-        Debug.Log($"▶ Bắt đầu màn {index + 1} — cần tìm {totalWords} từ");
-    }
-
-    public void OnWordFound(string word)
-    {
-        foundWords++;
-        Debug.Log($"✅ Tìm được: {word} ({foundWords}/{totalWords})");
-
-        if (foundWords >= totalWords)
-            ShowWinPanel();
-    }
-
-    void ShowWinPanel()
-    {
-        if (winPanel != null)
+        if (SoundManager.instance != null)
         {
-            winPanel.SetActive(true);
-            if (winConfetti != null) winConfetti.Play();
-            AddCoins(10);
-            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
-            if (winText != null)
-                winText.text = $"Bạn đã hoàn thành\nmàn {currentLevelIndex + 1}!";
+            bool intense = (level.mode == "timed" || level.mode == "blitz" || level.mode == "boss");
+            SoundManager.instance.PlayBgmTrack(intense ? SoundManager.BgmTrack.Tension : SoundManager.BgmTrack.Relax);
+        }
 
-            int nextLevel = currentLevelIndex + 1;
-            int unlockedLevel = PlayerPrefs.GetInt("UnlockedLevel", 0);
+        foundMainWordList.Clear();
+        foundBonusWords.Clear();
 
-            if (nextLevel > unlockedLevel)
+        if (boardController != null) boardController.BuildBoard(level);
+        if (inputController != null) inputController.SetupLetters(level.levelLetters);
+
+        // Khôi phục tiến độ đang chơi dở nếu có
+        RestoreSavedLevelProgress(index);
+
+        // ---- CODE HIỂN THỊ THÔNG TIN & HƯỚNG DẪN TÂN THỦ ----
+        UpdateLevelInfoUI();
+        if (uiPolish != null)
+        {
+            uiPolish.SetAmbientTheme(worldIndex);
+            uiPolish.ApplyEquippedBoardTheme();
+            uiPolish.ConfigureModeHeader(level, IsTimedMode, isDailyChallengeRun);
+            uiPolish.UpdateTimerUI(remainingTime, totalTimeLimit);
+            uiPolish.UpdateBlitzBar(0f, 0, IsBlitzMode);
+            uiPolish.UpdateProgress(foundWords, totalWords, animate: false);
+            uiPolish.UpdateBonusJar(foundBonusWords.Count, pulse: false);
+            uiPolish.HideTimeUpPopup();
+        }
+
+        if (hintTutorialObj != null)
+        {
+            hintTutorialObj.SetActive(index == 0 && foundWords == 0); // Chỉ hiện ở màn 1 khi chưa tìm từ nào
+        }
+        // -----------------------------------------------------
+
+        Debug.Log($"▶ Bắt đầu màn {index + 1} — cần tìm {totalWords} từ (đã khôi phục {foundWords})");
+    }
+
+    void RestoreSavedLevelProgress(int levelIndex)
+    {
+        string mainRaw = PlayerPrefs.GetString($"LevelProg_Main_{levelIndex}", "");
+        if (!string.IsNullOrEmpty(mainRaw) && boardController != null)
+        {
+            string[] savedMain = mainRaw.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (savedMain.Length < totalWords)
             {
-                PlayerPrefs.SetInt("UnlockedLevel", nextLevel);
-                PlayerPrefs.Save();
+                int restored = boardController.RestoreFoundWords(savedMain);
+                foundWords = restored;
+                foreach (string w in savedMain)
+                {
+                    string key = w.Trim().ToUpper();
+                    if (!string.IsNullOrEmpty(key) && !foundMainWordList.Contains(key))
+                        foundMainWordList.Add(key);
+                }
+            }
+            else
+            {
+                ClearSavedLevelProgress(levelIndex);
+            }
+        }
+
+        string bonusRaw = PlayerPrefs.GetString($"LevelProg_Bonus_{levelIndex}", "");
+        if (!string.IsNullOrEmpty(bonusRaw))
+        {
+            string[] savedBonus = bonusRaw.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (string w in savedBonus)
+            {
+                string key = w.Trim().ToUpper();
+                if (!string.IsNullOrEmpty(key)) foundBonusWords.Add(key);
             }
         }
     }
 
-    public void UpdateCoinUI()
+    void SaveLevelProgress()
     {
-        if (coinText != null) coinText.text = currentCoins.ToString();
+        PlayerPrefs.SetString($"LevelProg_Main_{currentLevelIndex}", string.Join(",", foundMainWordList));
+        PlayerPrefs.SetString($"LevelProg_Bonus_{currentLevelIndex}", string.Join(",", foundBonusWords));
+        PlayerPrefs.Save();
+    }
+
+    void ClearSavedLevelProgress(int levelIndex)
+    {
+        PlayerPrefs.DeleteKey($"LevelProg_Main_{levelIndex}");
+        PlayerPrefs.DeleteKey($"LevelProg_Bonus_{levelIndex}");
+        PlayerPrefs.Save();
+    }
+
+    void UpdateLevelInfoUI()
+    {
+        if (levelInfoText == null || allLevels == null || currentLevelIndex < 0 || currentLevelIndex >= allLevels.Count)
+            return;
+
+        LevelData level = allLevels[currentLevelIndex];
+        string topicName = string.IsNullOrEmpty(level.topic) ? "Từ vựng" : level.topic;
+        levelInfoText.text = $"Màn {currentLevelIndex + 1} - {topicName}\nĐã tìm: {foundWords}/{totalWords} từ";
+    }
+
+    // Hàm này chạy liên tục để kiểm tra thao tác chạm ngoài màn hình
+    void Update()
+    {
+        if (hintTutorialObj != null && hintTutorialObj.activeSelf)
+        {
+            if (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))
+            {
+                HideHintTutorial();
+            }
+        }
+
+        if (CanInteract && IsTimedMode && totalTimeLimit > 0f)
+        {
+            remainingTime -= Time.deltaTime;
+            if (remainingTime <= 0f)
+            {
+                remainingTime = 0f;
+                if (uiPolish != null) uiPolish.UpdateTimerUI(0f, totalTimeLimit);
+                TriggerTimeUp();
+            }
+            else if (uiPolish != null)
+            {
+                uiPolish.UpdateTimerUI(remainingTime, totalTimeLimit);
+                int secLeft = Mathf.CeilToInt(remainingTime);
+                if (secLeft <= 10 && secLeft > 0 && secLeft != lastTimerTickSec)
+                {
+                    lastTimerTickSec = secLeft;
+                    if (SoundManager.instance != null) SoundManager.instance.PlayTimerTick();
+                }
+            }
+        }
+
+        if (CanInteract && IsBlitzMode && blitzTimer > 0f)
+        {
+            blitzTimer = Mathf.Max(0f, blitzTimer - Time.deltaTime);
+            if (blitzTimer <= 0f) blitzStreak = 0;
+            if (uiPolish != null) uiPolish.UpdateBlitzBar(blitzTimer / BlitzWindow, blitzStreak, true);
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            HandleAndroidBack();
+        }
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused && CanInteract)
+            PauseGame();
+    }
+
+    void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && CanInteract)
+            PauseGame();
+    }
+
+    void HandleAndroidBack()
+    {
+        if (boardController != null && boardController.IsTargetingHint)
+        {
+            boardController.CancelTargetHintMode();
+            ShowToast("Đã hủy chọn ô gợi ý", UITheme.GoldSoft);
+            return;
+        }
+        if (uiPolish != null && uiPolish.CloseTopOpenPopup())
+            return;
+        if (isPaused)
+        {
+            ResumeGame();
+            return;
+        }
+        if (!levelFinished && !isTimeUp)
+            PauseGame();
+    }
+
+    public void OnWrongAttempt()
+    {
+        currentCombo = 0;
+    }
+
+    public void OnHintUsed()
+    {
+        hintsUsedThisLevel++;
+    }
+
+    public void OnGoldenTilesCollected(int bonus)
+    {
+        if (bonus <= 0) return;
+        goldenTilesBonusCoins += bonus;
+        AddCoins(bonus);
+        ShowToast($"Ô Vàng Vận May! +{bonus} vàng", UITheme.GoldSoft);
+        RectTransform target = coinText != null ? coinText.rectTransform : null;
+        GameVFX.SpawnCoinBurst(this, boardController != null ? boardController.transform.position : Vector3.zero, target, 6);
+    }
+
+    public void OnFrostTilesShattered(int bonus)
+    {
+        if (bonus <= 0) return;
+        goldenTilesBonusCoins += bonus;
+        AddCoins(bonus);
+        ShowToast($"Phá Băng! +{bonus} vàng", new Color(0.56f, 0.90f, 1f));
+        RectTransform target = coinText != null ? coinText.rectTransform : null;
+        GameVFX.SpawnCoinBurst(this, boardController != null ? boardController.transform.position : Vector3.zero, target, 6);
+    }
+
+    void TriggerTimeUp()
+    {
+        if (isTimeUp || levelFinished) return;
+        isTimeUp = true;
+        if (boardController != null) boardController.CancelTargetHintMode();
+        if (inputController != null) inputController.SetInteractionEnabled(false);
+        if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+        if (uiPolish != null) uiPolish.ShowTimeUpPopup();
+    }
+
+    public void ExtendTimedModeCoins()
+    {
+        if (!SpendCoins(30))
+        {
+            ShowToast("Không đủ 30 vàng!", new Color(1f, 0.45f, 0.35f));
+            return;
+        }
+        remainingTime += 30f;
+        totalTimeLimit = Mathf.Max(totalTimeLimit, remainingTime);
+        isTimeUp = false;
+        if (inputController != null) inputController.SetInteractionEnabled(true);
+        if (uiPolish != null)
+        {
+            uiPolish.HideTimeUpPopup();
+            uiPolish.UpdateTimerUI(remainingTime, totalTimeLimit);
+        }
+        ShowToast("+30 giây! Tiếp tục nào!", UITheme.Emerald);
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+    }
+
+    public void ExtendTimedModeFreeAd()
+    {
+        if (!AdRewardService.CanWatchRewardedAd())
+        {
+            ShowToast("Đã hết lượt xem quảng cáo hôm nay!", new Color(1f, 0.45f, 0.35f));
+            return;
+        }
+        AdRewardService.ShowRewardedAd(this, "time_extend", () =>
+        {
+            remainingTime += 30f;
+            totalTimeLimit = Mathf.Max(totalTimeLimit, remainingTime);
+            isTimeUp = false;
+            if (inputController != null) inputController.SetInteractionEnabled(true);
+            if (uiPolish != null)
+            {
+                uiPolish.HideTimeUpPopup();
+                uiPolish.UpdateTimerUI(remainingTime, totalTimeLimit);
+            }
+            ShowToast("+30 giây miễn phí! Tiếp tục nào!", UITheme.Emerald);
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+        });
+    }
+
+    public void ShowWordMeaningCard(List<WordData> words)
+    {
+        if (uiPolish == null || words == null || words.Count == 0) return;
+        uiPolish.ShowWordMeaningPopup(words);
+    }
+
+    public void PromptCoinRefill(int neededCoins)
+    {
+        if (uiPolish != null)
+            uiPolish.ShowCoinShopPopup(neededCoins);
+    }
+
+    public void WatchAdForCoins()
+    {
+        if (!AdRewardService.CanWatchRewardedAd())
+        {
+            ShowToast("Hôm nay bạn đã nhận đủ 8 lần quảng cáo!", new Color(1f, 0.55f, 0.35f));
+            return;
+        }
+        AdRewardService.ShowRewardedAd(this, "gameplay_refill", () =>
+        {
+            AddCoins(50);
+            if (SoundManager.instance != null) SoundManager.instance.PlayCoin();
+            ShowToast("+50 vàng thưởng!", UITheme.GoldSoft);
+            if (uiPolish != null) uiPolish.HideCoinShopPopup();
+        });
+    }
+
+    public void ClaimDoubleWinReward()
+    {
+        if (hasDoubledWinReward || lastClearReward <= 0) return;
+        if (!AdRewardService.CanWatchRewardedAd())
+        {
+            ShowToast("Đã hết lượt nhận x2 hôm nay!", new Color(1f, 0.55f, 0.35f));
+            return;
+        }
+        AdRewardService.ShowRewardedAd(this, "win_double", () =>
+        {
+            hasDoubledWinReward = true;
+            int bonus = lastClearReward;
+            AddCoins(bonus);
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+            if (uiPolish != null) uiPolish.MarkDoubleRewardClaimed(bonus);
+            if (winText != null)
+            {
+                bool isLastLevel = currentLevelIndex >= allLevels.Count - 1;
+                string prefix = isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n";
+                winText.text = $"{prefix}<color=#C67C00>+{lastClearReward * 2} vàng (x2!)</color>";
+            }
+            ShowToast($"Nhân đôi phần thưởng! +{bonus} vàng", UITheme.GoldSoft);
+        });
+    }
+
+    public void ReplayCurrentLevel()
+    {
+        ClearSavedLevelProgress(currentLevelIndex);
+        LoadLevel(currentLevelIndex);
+    }
+
+    public void OnWordFound(string word, string meaning = "")
+    {
+        foundWords++;
+        if (!foundMainWordList.Contains(word))
+            foundMainWordList.Add(word);
+
+        currentCombo++;
+        if (currentCombo > maxCombo) maxCombo = currentCombo;
+        PlayerProfile.RecordComboStreak(currentCombo);
+        PlayerProfile.RecordDailyCombo(currentCombo);
+
+        int comboReward = 0;
+        if (currentCombo >= 2)
+        {
+            comboReward = 2;
+            comboBonusCoins += comboReward;
+            AddCoins(comboReward);
+        }
+
+        int blitzBonus = 0;
+        if (IsBlitzMode)
+        {
+            if (blitzTimer > 0f)
+            {
+                blitzStreak++;
+                blitzBonus = Mathf.Min(8, 2 + blitzStreak * 2);
+                comboBonusCoins += blitzBonus;
+                AddCoins(blitzBonus);
+            }
+            blitzTimer = BlitzWindow;
+            if (uiPolish != null) uiPolish.UpdateBlitzBar(1f, blitzStreak, true);
+        }
+
+        UpdateLevelInfoUI();
+        if (uiPolish != null)
+        {
+            uiPolish.UpdateProgress(foundWords, totalWords, animate: true);
+            if (currentCombo >= 2) uiPolish.ShowComboBanner(currentCombo);
+        }
+
+        if (comboReward > 0 || blitzBonus > 0)
+        {
+            if (SoundManager.instance != null) SoundManager.instance.PlayCombo(currentCombo);
+            RectTransform target = coinText != null ? coinText.rectTransform : null;
+            GameVFX.SpawnCoinBurst(this, boardController != null ? boardController.transform.position : Vector3.zero, target, 4);
+        }
+
+        // Hiện nghĩa tiếng Việt song ngữ + thông báo chuỗi Combo / Tốc Độ nếu có
+        int totalToastBonus = comboReward + blitzBonus;
+        if (!string.IsNullOrEmpty(meaning))
+        {
+            string comboTag = totalToastBonus > 0 ? $"  •  Combo x{currentCombo} (+{totalToastBonus} vàng)" : "";
+            ShowToast($"{word}: {meaning}{comboTag}", totalToastBonus > 0 ? UITheme.GoldSoft : new Color(0.75f, 1f, 0.82f));
+        }
+        else if (totalToastBonus > 0)
+        {
+            ShowToast($"Combo x{currentCombo}! +{totalToastBonus} vàng", UITheme.GoldSoft);
+        }
+
+        Debug.Log($"✅ Tìm được: {word} ({foundWords}/{totalWords}) | Combo x{currentCombo}");
+
+        if (foundWords >= totalWords)
+        {
+            PlayerProfile.RecordDailyLevelCleared();
+            ClearSavedLevelProgress(currentLevelIndex);
+            ShowWinPanel();
+        }
+        else
+        {
+            SaveLevelProgress();
+        }
+    }
+
+    int GetLevelClearReward(int levelIndex)
+    {
+        if (levelIndex < 10) return 10;
+        if (levelIndex < 20) return 15;
+        if (levelIndex < 30) return 20;
+        if (levelIndex < 40) return 25;
+        if (levelIndex < 50) return 30;
+        if (levelIndex < 60) return 35;
+        if (levelIndex < 70) return 40;
+        return 45;
+    }
+
+    void ShowWinPanel()
+    {
+        if (levelFinished) return;
+        levelFinished = true;
+        if (boardController != null) boardController.CancelTargetHintMode();
+        if (inputController != null) inputController.SetInteractionEnabled(false);
+
+        if (winPanel != null)
+        {
+            winPanel.transform.SetAsLastSibling();
+            winPanel.SetActive(true);
+            if (uiPolish != null) uiPolish.AnimatePopupOpen(winPanel);
+            if (winConfetti != null) winConfetti.Play();
+
+            LevelData lv = ActiveLevelData;
+            int starByHints = hintsUsedThisLevel == 0 ? 3 : (hintsUsedThisLevel == 1 ? 2 : 1);
+            int starByTime = 3;
+            if (IsTimedMode && totalTimeLimit > 0f)
+            {
+                float ratio = remainingTime / totalTimeLimit;
+                starByTime = ratio >= 0.35f ? 3 : (ratio >= 0.12f ? 2 : 1);
+            }
+            LastEarnedStars = Mathf.Min(starByHints, starByTime);
+            PlayerProfile.SetLevelStars(currentLevelIndex, LastEarnedStars);
+            if (lv != null) PlayerProfile.RecordVocabWords(lv.words);
+
+            int clearReward = GetLevelClearReward(currentLevelIndex);
+            if (lv != null && lv.mode == "boss") clearReward += 15;
+            if (IsTimedMode) clearReward *= 2;
+
+            bool completedDailyNow = false;
+            int dailyBonus = 0;
+            if (isDailyChallengeRun)
+            {
+                if (!PlayerProfile.IsDailyChallengeCompletedToday())
+                {
+                    dailyBonus = 35;
+                    PlayerProfile.MarkDailyChallengeCompleted();
+                    completedDailyNow = true;
+                }
+                isDailyChallengeRun = false;
+                PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
+            }
+
+            lastClearReward = clearReward + dailyBonus;
+            AddCoins(lastClearReward);
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+
+            bool isLastLevel = currentLevelIndex >= allLevels.Count - 1;
+            int totalExtraCoins = comboBonusCoins + goldenTilesBonusCoins + dailyBonus;
+
+            if (uiPolish != null)
+            {
+                uiPolish.UpdateWinPanelDetails(
+                    LastEarnedStars,
+                    lastClearReward,
+                    foundBonusWords.Count,
+                    totalExtraCoins,
+                    lv != null ? lv.words : null,
+                    completedDailyNow
+                );
+            }
+
+            if (winText != null)
+            {
+                string prefix = completedDailyNow ? "HOÀN THÀNH THỬ THÁCH NGÀY!\n" : (isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n");
+                winText.text = $"{prefix}<color=#C67C00>+{lastClearReward} vàng</color>";
+            }
+
+            if (nextLevelButton != null)
+            {
+                TextMeshProUGUI buttonText = nextLevelButton.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (buttonText != null)
+                    buttonText.text = isLastLevel ? "VỀ BẢN ĐỒ" : "MÀN TIẾP THEO";
+            }
+
+            int unlockedLevel = PlayerPrefs.GetInt("UnlockedLevel", 0);
+            if (currentLevelIndex <= unlockedLevel)
+            {
+                int nextLevel = currentLevelIndex + 1;
+                if (nextLevel > unlockedLevel)
+                {
+                    PlayerPrefs.SetInt("UnlockedLevel", nextLevel);
+                    PlayerPrefs.Save();
+                }
+            }
+        }
+    }
+
+    public void UpdateCoinUI(bool animate = true)
+    {
+        if (coinText == null) return;
+        if (!animate || !gameObject.activeInHierarchy)
+        {
+            displayedCoins = currentCoins;
+            coinText.text = displayedCoins.ToString();
+            return;
+        }
+
+        if (coinAnimRoutine != null) StopCoroutine(coinAnimRoutine);
+        coinAnimRoutine = StartCoroutine(AnimateCoinRoutine(displayedCoins, currentCoins));
+    }
+
+    IEnumerator AnimateCoinRoutine(int from, int to)
+    {
+        float duration = 0.32f;
+        float elapsed = 0f;
+        Transform t = coinText.transform;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float p = Mathf.Clamp01(elapsed / duration);
+            displayedCoins = Mathf.RoundToInt(Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, p)));
+            coinText.text = displayedCoins.ToString();
+            float punch = 1f + 0.14f * Mathf.Sin(p * Mathf.PI);
+            t.localScale = Vector3.one * punch;
+            yield return null;
+        }
+        displayedCoins = to;
+        coinText.text = displayedCoins.ToString();
+        t.localScale = Vector3.one;
+        coinAnimRoutine = null;
     }
 
     public void AddCoins(int amount)
     {
         currentCoins += amount;
         PlayerPrefs.SetInt("Coins", currentCoins);
+        PlayerPrefs.Save();
         UpdateCoinUI();
     }
 
@@ -152,6 +741,7 @@ public class GameManager : MonoBehaviour
         {
             currentCoins -= amount;
             PlayerPrefs.SetInt("Coins", currentCoins);
+            PlayerPrefs.Save();
             UpdateCoinUI();
             return true;
         }
@@ -160,18 +750,39 @@ public class GameManager : MonoBehaviour
 
     void LoadNextLevel()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("LevelSelection");
+        if (allLevels == null || currentLevelIndex >= allLevels.Count - 1)
+        {
+            PlayerPrefs.SetInt("SelectedLevel", Mathf.Max(0, allLevels == null ? 0 : allLevels.Count - 1));
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("LevelSelection");
+            return;
+        }
+
+        currentLevelIndex++;
+        PlayerPrefs.SetInt("SelectedLevel", currentLevelIndex);
+        PlayerPrefs.Save();
+        LoadLevel(currentLevelIndex);
     }
 
     public void PauseGame()
     {
-        if (pausePanel != null) pausePanel.SetActive(true);
+        if (levelFinished) return;
+        isPaused = true;
+        if (inputController != null) inputController.SetInteractionEnabled(false);
+        if (pausePanel != null)
+        {
+            pausePanel.transform.SetAsLastSibling();
+            pausePanel.SetActive(true);
+            if (uiPolish != null) uiPolish.AnimatePopupOpen(pausePanel);
+        }
         Time.timeScale = 0f;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
     }
 
     public void ResumeGame()
     {
+        isPaused = false;
+        if (inputController != null) inputController.SetInteractionEnabled(CanInteract);
         if (pausePanel != null) pausePanel.SetActive(false);
         Time.timeScale = 1f;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
@@ -182,5 +793,164 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+    }
+
+    public void GoToLevelSelection()
+    {
+        Time.timeScale = 1f;
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+        UnityEngine.SceneManagement.SceneManager.LoadScene("LevelSelection");
+    }
+
+    public void SetBonusPopupOpen(bool open)
+    {
+        isBonusPopupOpen = open;
+        if (inputController != null)
+            inputController.SetInteractionEnabled(CanInteract);
+    }
+
+    public bool CheckBonusWord(string word)
+    {
+        if (validDictionary.Contains(word) && !foundBonusWords.Contains(word))
+        {
+            foundBonusWords.Add(word);
+            PlayerProfile.IncrementBonusWord();
+            PlayerProfile.RecordDailyBonusWord();
+            currentCombo++;
+            if (currentCombo > maxCombo) maxCombo = currentCombo;
+
+            AddCoins(bonusCoinReward);
+            RectTransform target = coinText != null ? coinText.rectTransform : null;
+            GameVFX.SpawnCoinBurst(this, boardController != null ? boardController.transform.position : Vector3.zero, target, 5);
+            SaveLevelProgress();
+            if (uiPolish != null) uiPolish.UpdateBonusJar(foundBonusWords.Count, pulse: true);
+
+            ShowToast($"Từ ẩn: {word}  +{bonusCoinReward} vàng!", UITheme.GoldSoft);
+
+            if (SoundManager.instance != null) SoundManager.instance.PlayCoin();
+
+            Debug.Log($"🎉 TỪ ẨN: {word} | +{bonusCoinReward} Vàng!");
+            return true;
+        }
+        else if (foundBonusWords.Contains(word))
+        {
+            ShowToast("Từ ẩn này đã được tìm rồi!", new Color(0.55f, 0.88f, 1f));
+            if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+            Debug.Log($"Từ '{word}' này bạn đã tìm ra rồi!");
+            return true;
+        }
+
+        Debug.Log($"Sai: '{word}' không có trong từ điển.");
+        return false;
+    }
+
+    // ---- HÀM TẮT HƯỚNG DẪN ----
+    public void HideHintTutorial()
+    {
+        if (hintTutorialObj != null)
+            hintTutorialObj.SetActive(false);
+    }
+
+    // ---- CẦU NỐI ĐIỀU KHIỂN ÂM THANH MỚI ----
+    public void ToggleBGM()
+    {
+        if (SoundManager.instance != null)
+        {
+            SoundManager.instance.ToggleBGM();
+            UpdateAudioUI();
+        }
+    }
+
+    public void ToggleSFX()
+    {
+        if (SoundManager.instance != null)
+        {
+            SoundManager.instance.ToggleSFX();
+            UpdateAudioUI();
+        }
+    }
+
+    public void UpdateAudioUI()
+    {
+        if (SoundManager.instance != null)
+        {
+            if (bgmButtonImage != null)
+            {
+                Sprite onSp = UITheme.LoadProSprite("btn_circle_music_on");
+                Sprite offSp = UITheme.LoadProSprite("btn_circle_music_off");
+                if (onSp != null && offSp != null)
+                {
+                    bgmButtonImage.sprite = SoundManager.instance.isBgmMuted ? offSp : onSp;
+                    bgmButtonImage.color = Color.white;
+                }
+                else
+                {
+                    bgmButtonImage.color = SoundManager.instance.isBgmMuted ? UITheme.MutedTint : Color.white;
+                }
+            }
+
+            if (sfxButtonImage != null)
+            {
+                Sprite onSp = UITheme.LoadProSprite("icon_sfx_on");
+                Sprite offSp = UITheme.LoadProSprite("icon_sfx_off");
+                if (onSp != null && offSp != null)
+                {
+                    sfxButtonImage.sprite = SoundManager.instance.isSfxMuted ? offSp : onSp;
+                    sfxButtonImage.color = Color.white;
+                }
+                else
+                {
+                    sfxButtonImage.color = SoundManager.instance.isSfxMuted ? UITheme.MutedTint : Color.white;
+                }
+            }
+        }
+    }
+
+    public void RegisterToast(TextMeshProUGUI label, CanvasGroup group)
+    {
+        toastText = label;
+        toastGroup = group;
+        if (toastGroup != null) toastGroup.alpha = 0f;
+    }
+
+    public void ShowToast(string message, Color color)
+    {
+        if (toastText == null || toastGroup == null)
+        {
+            Debug.Log(message);
+            return;
+        }
+
+        if (toastRoutine != null) StopCoroutine(toastRoutine);
+        toastRoutine = StartCoroutine(ShowToastRoutine(message, color));
+    }
+
+    IEnumerator ShowToastRoutine(string message, Color color)
+    {
+        toastText.text = message;
+        toastText.color = color;
+        toastGroup.alpha = 0f;
+        toastGroup.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+
+        float elapsed = 0f;
+        while (elapsed < 0.18f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / 0.18f);
+            toastGroup.alpha = t;
+            toastGroup.transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, t);
+            yield return null;
+        }
+
+        yield return new WaitForSecondsRealtime(1.35f);
+        elapsed = 0f;
+        while (elapsed < 0.25f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            toastGroup.alpha = 1f - Mathf.Clamp01(elapsed / 0.25f);
+            yield return null;
+        }
+        toastGroup.alpha = 0f;
+        toastRoutine = null;
     }
 }

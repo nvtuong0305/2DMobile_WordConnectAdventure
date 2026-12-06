@@ -22,7 +22,6 @@ public class LetterNode : MonoBehaviour, IPointerDownHandler, IPointerEnterHandl
         controller.HoverSelecting(this);
     }
 
-    // Thêm mới: bắt sự kiện nhả tay ngay tại đây, không cần Update()
     public void OnPointerUp(PointerEventData eventData)
     {
         controller.FinishSelecting();
