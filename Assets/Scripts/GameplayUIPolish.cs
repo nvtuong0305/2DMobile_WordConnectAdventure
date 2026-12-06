@@ -13,11 +13,20 @@ public class GameplayUIPolish : MonoBehaviour
     Canvas canvas;
     Image wordPanelImage;
     Transform wordPanelTransform;
+    RectTransform wordPanelRect;
     TextMeshProUGUI wordPanelLabel;
+    Coroutine wordPreviewRoutine;
+    bool isWordOutcomeAnimating;
+    string lastPreviewWord = "";
     Image progressFillImage;
     Coroutine progressRoutine;
     TextMeshProUGUI bonusJarCountText;
     Transform bonusJarTransform;
+    Transform hintBtnTransform;
+    GameObject hintNudgeRing;
+    Coroutine hintNudgeRoutine;
+    Image meaningClueCostBg;
+    TextMeshProUGUI meaningClueCostText;
     GameObject bonusWordsPopup;
     TextMeshProUGUI bonusWordsListText;
     float safeTopOffset;
@@ -29,6 +38,7 @@ public class GameplayUIPolish : MonoBehaviour
     GameObject timeUpPopup;
     GameObject wordMeaningPopup;
     TextMeshProUGUI wordMeaningText;
+    string activeMeaningSpeakWord;
     GameObject coinShopPopup;
     TextMeshProUGUI coinShopDescText;
     TextMeshProUGUI coinShopAdBtnText;
@@ -357,7 +367,8 @@ public class GameplayUIPolish : MonoBehaviour
         Sprite idleSp = UITheme.LoadProSprite("panel_glass_header") ?? UITheme.FallbackRoundedSprite;
         GameObject panel = UITheme.CreateImageObject("CurrentWordPanel", canvas.transform, idleSp, Color.white, sliced: true, raycastTarget: false);
         RectTransform rect = panel.GetComponent<RectTransform>();
-        SetBottomRect(rect, new Vector2(0.5f, 0f), new Vector2(0f, 775f + safeBottomOffset), new Vector2(560f, 84f));
+        SetBottomRect(rect, new Vector2(0.5f, 0f), new Vector2(0f, 775f + safeBottomOffset), new Vector2(430f, 84f));
+        wordPanelRect = rect;
         wordPanelTransform = panel.transform;
         wordPanelImage = panel.GetComponent<Image>();
         UITheme.AddShadow(panel, new Color(0f, 0f, 0f, 0.38f), new Vector2(0f, -5f));
@@ -365,12 +376,27 @@ public class GameplayUIPolish : MonoBehaviour
         wordPanelLabel = UITheme.CreateText("CurrentWordText", panel.transform, "KÉO ĐỂ NỐI CHỮ", 29f, new Color(1f, 1f, 1f, 0.85f));
         UITheme.Stretch(wordPanelLabel.rectTransform, 18f);
         UITheme.AddShadow(wordPanelLabel.gameObject, new Color(0f, 0f, 0f, 0.65f), new Vector2(2f, -2f));
-        gameManager.inputController.SetCurrentWordText(wordPanelLabel, OnCurrentWordChanged);
+        gameManager.inputController.SetCurrentWordText(wordPanelLabel, OnCurrentWordChanged, OnCurrentWordOutcome);
     }
 
     void OnCurrentWordChanged(string word)
     {
         bool active = !string.IsNullOrEmpty(word);
+        if (!active && isWordOutcomeAnimating)
+            return;
+
+        if (active && isWordOutcomeAnimating)
+        {
+            if (wordPreviewRoutine != null)
+            {
+                StopCoroutine(wordPreviewRoutine);
+                wordPreviewRoutine = null;
+            }
+            isWordOutcomeAnimating = false;
+            if (wordPanelRect != null)
+                wordPanelRect.anchoredPosition = new Vector2(0f, 775f + safeBottomOffset);
+        }
+
         if (wordPanelImage != null)
         {
             Sprite activeSp = UITheme.LoadProSprite("btn_gold_ribbon");
@@ -382,14 +408,102 @@ public class GameplayUIPolish : MonoBehaviour
                 wordPanelImage.color = Color.white;
             }
         }
+        if (wordPanelRect != null)
+        {
+            float targetW = active ? Mathf.Clamp(170f + word.Length * 56f, 260f, 760f) : 430f;
+            wordPanelRect.sizeDelta = new Vector2(targetW, 84f);
+        }
         if (wordPanelLabel != null)
         {
             wordPanelLabel.color = active ? UITheme.WoodDark : new Color(1f, 1f, 1f, 0.84f);
             wordPanelLabel.characterSpacing = active ? 12f : 0f;
-            wordPanelLabel.fontSize = active ? 38f : 28f;
+            wordPanelLabel.fontSize = active ? 39f : 28f;
         }
         if (wordPanelTransform != null)
-            wordPanelTransform.localScale = active ? Vector3.one * 1.05f : Vector3.one;
+        {
+            if (active && word != lastPreviewWord && gameObject.activeInHierarchy)
+            {
+                if (wordPreviewRoutine != null) StopCoroutine(wordPreviewRoutine);
+                wordPreviewRoutine = StartCoroutine(PunchWordPreviewRoutine());
+            }
+            else if (!active)
+            {
+                wordPanelTransform.localScale = Vector3.one;
+            }
+        }
+        lastPreviewWord = word ?? "";
+    }
+
+    IEnumerator PunchWordPreviewRoutine()
+    {
+        float elapsed = 0f;
+        const float dur = 0.14f;
+        while (elapsed < dur)
+        {
+            if (wordPanelTransform == null) yield break;
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / dur);
+            float scale = 1.04f + 0.10f * Mathf.Sin(t * Mathf.PI);
+            wordPanelTransform.localScale = Vector3.one * scale;
+            yield return null;
+        }
+        if (wordPanelTransform != null) wordPanelTransform.localScale = Vector3.one * 1.04f;
+        wordPreviewRoutine = null;
+    }
+
+    void OnCurrentWordOutcome(SwipeOutcome outcome)
+    {
+        if (wordPanelTransform == null || !gameObject.activeInHierarchy) return;
+        if (outcome == SwipeOutcome.Cancel)
+        {
+            isWordOutcomeAnimating = false;
+            OnCurrentWordChanged("");
+            return;
+        }
+        if (wordPreviewRoutine != null) StopCoroutine(wordPreviewRoutine);
+        wordPreviewRoutine = StartCoroutine(WordPreviewOutcomeRoutine(outcome));
+    }
+
+    IEnumerator WordPreviewOutcomeRoutine(SwipeOutcome outcome)
+    {
+        isWordOutcomeAnimating = true;
+        Vector2 basePos = new Vector2(0f, 775f + safeBottomOffset);
+
+        Color flashCol = Color.white;
+        if (outcome == SwipeOutcome.Correct) flashCol = new Color(0.45f, 1f, 0.65f, 1f);
+        else if (outcome == SwipeOutcome.Bonus) flashCol = new Color(1f, 0.88f, 0.35f, 1f);
+        else if (outcome == SwipeOutcome.Duplicate) flashCol = new Color(0.55f, 0.90f, 1f, 1f);
+        else if (outcome == SwipeOutcome.Wrong) flashCol = new Color(1f, 0.45f, 0.42f, 1f);
+
+        if (wordPanelImage != null) wordPanelImage.color = flashCol;
+
+        float dur = outcome == SwipeOutcome.Wrong ? 0.28f : 0.22f;
+        float elapsed = 0f;
+        while (elapsed < dur)
+        {
+            if (wordPanelRect == null) yield break;
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / dur);
+            if (outcome == SwipeOutcome.Wrong)
+            {
+                float shake = Mathf.Sin(t * Mathf.PI * 5f) * 18f * (1f - t);
+                wordPanelRect.anchoredPosition = basePos + new Vector2(shake, 0f);
+                wordPanelTransform.localScale = Vector3.one * Mathf.Lerp(1.04f, 0.94f, t);
+            }
+            else
+            {
+                wordPanelRect.anchoredPosition = basePos;
+                wordPanelTransform.localScale = Vector3.one * (1.04f + 0.14f * Mathf.Sin(t * Mathf.PI));
+            }
+            yield return null;
+        }
+
+        if (wordPanelRect != null) wordPanelRect.anchoredPosition = basePos;
+        isWordOutcomeAnimating = false;
+        wordPreviewRoutine = null;
+        lastPreviewWord = "";
+        if (wordPanelLabel != null) wordPanelLabel.text = "KÉO ĐỂ NỐI CHỮ";
+        OnCurrentWordChanged("");
     }
 
     void CreateActionButtons()
@@ -416,6 +530,7 @@ public class GameplayUIPolish : MonoBehaviour
         RectTransform hintRect = FindRect("HintButton");
         if (hintRect != null)
         {
+            hintBtnTransform = hintRect;
             SetBottomRect(hintRect, new Vector2(1f, 0f), new Vector2(-104f, yPos), new Vector2(132f, 132f));
             Image hImg = hintRect.GetComponent<Image>();
             if (hImg != null)
@@ -427,6 +542,15 @@ public class GameplayUIPolish : MonoBehaviour
             }
             UITheme.AddShadow(hintRect.gameObject, new Color(0.18f, 0.08f, 0f, 0.50f), new Vector2(0f, -7f));
             UITheme.AttachButtonJuice(hintRect.gameObject, 0.90f);
+
+            if (hintRect.Find("HintNudgeRing") == null)
+            {
+                hintNudgeRing = UITheme.CreateImageObject("HintNudgeRing", hintRect, UITheme.RingSprite, new Color(1f, 0.88f, 0.30f, 0.92f), false, false);
+                RectTransform nr = hintNudgeRing.GetComponent<RectTransform>();
+                nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0.5f);
+                nr.sizeDelta = new Vector2(150f, 150f);
+                hintNudgeRing.SetActive(false);
+            }
 
             if (hintRect.Find("HintCostBadge") == null)
             {
@@ -497,6 +621,35 @@ public class GameplayUIPolish : MonoBehaviour
 
             TextMeshProUGUI costLabel = UITheme.CreateText("RocketCostText", badge.transform, "60", 22f, UITheme.GoldSoft);
             UITheme.Stretch(costLabel.rectTransform, 2f);
+        }
+
+        // 5. Nút GỢI Ý NGHĨA SONG NGỮ (bên trái phía trên Hũ Từ Ẩn — lần đầu FREE mỗi màn, sau đó 10 vàng)
+        if (canvas.transform.Find("MeaningClueButton") == null)
+        {
+            Sprite bookSp = UITheme.LoadProSprite("btn_circle_book") ?? UITheme.FallbackCircleSprite;
+            GameObject clueObj = UITheme.CreateImageObject("MeaningClueButton", canvas.transform, bookSp, Color.white, sliced: false, raycastTarget: true);
+            RectTransform mRect = clueObj.GetComponent<RectTransform>();
+            SetBottomRect(mRect, new Vector2(0f, 0f), new Vector2(104f, 384f + safeBottomOffset), new Vector2(112f, 112f));
+            clueObj.GetComponent<Image>().preserveAspect = true;
+            UITheme.AddShadow(clueObj, new Color(0.14f, 0.08f, 0.02f, 0.45f), new Vector2(0f, -7f));
+
+            Button mBtn = clueObj.AddComponent<Button>();
+            mBtn.targetGraphic = clueObj.GetComponent<Image>();
+            if (gameManager != null && gameManager.boardController != null)
+                mBtn.onClick.AddListener(gameManager.boardController.UseMeaningClue);
+            UITheme.AttachButtonJuice(clueObj, 0.90f);
+
+            Sprite badgeSp = UITheme.LoadProSprite("btn_emerald_pill") ?? UITheme.FallbackRoundedSprite;
+            GameObject badge = UITheme.CreateImageObject("MeaningCostBadge", mRect, badgeSp, Color.white, sliced: true, raycastTarget: false);
+            RectTransform bRect = badge.GetComponent<RectTransform>();
+            bRect.anchorMin = bRect.anchorMax = new Vector2(1f, 0f);
+            bRect.pivot = new Vector2(0.5f, 0.5f);
+            bRect.anchoredPosition = new Vector2(-4f, 6f);
+            bRect.sizeDelta = new Vector2(86f, 36f);
+            meaningClueCostBg = badge.GetComponent<Image>();
+
+            meaningClueCostText = UITheme.CreateText("MeaningCostText", badge.transform, "FREE", 20f, Color.white);
+            UITheme.Stretch(meaningClueCostText.rectTransform, 2f);
         }
     }
 
@@ -576,9 +729,87 @@ public class GameplayUIPolish : MonoBehaviour
     public void ShowComboBanner(int combo)
     {
         if (comboBadgeObj == null || comboBadgeText == null || combo < 2 || !gameObject.activeInHierarchy) return;
-        comboBadgeText.text = combo >= 5 ? $"TUYỆT ĐỈNH x{combo}!" : $"COMBO x{combo}!";
+        comboBadgeText.text = combo >= 5 ? $"SIÊU ĐỈNH x{combo}!" : (combo >= 3 ? $"CHÁY HẾT MÌNH x{combo}!" : $"COMBO x{combo}!");
         if (comboBadgeRoutine != null) StopCoroutine(comboBadgeRoutine);
         comboBadgeRoutine = StartCoroutine(ComboBannerRoutine());
+    }
+
+    public void UpdateFeverState(int combo)
+    {
+        if (combo >= 2)
+        {
+            ShowComboBanner(combo);
+            if (canvas != null)
+            {
+                string praise = combo >= 5 ? "SIÊU ĐỈNH!" : (combo == 4 ? "XUẤT SẮC!" : (combo == 3 ? "TUYỆT VỜI!" : "TỐT LẮM!"));
+                Color tint = combo >= 4 ? new Color(1f, 0.62f, 0.24f, 1f) : (combo == 3 ? UITheme.GoldSoft : new Color(0.56f, 0.98f, 0.68f, 1f));
+                GameVFX.SpawnPraiseCallout(this, canvas.transform, new Vector2(0f, 320f), praise, tint);
+            }
+        }
+        else if (comboBadgeObj != null && comboBadgeObj.activeSelf)
+        {
+            if (comboBadgeRoutine != null)
+            {
+                StopCoroutine(comboBadgeRoutine);
+                comboBadgeRoutine = null;
+            }
+            comboBadgeObj.SetActive(false);
+        }
+    }
+
+    public void UpdateMeaningClueBadge(bool hasFree)
+    {
+        if (meaningClueCostText != null)
+        {
+            meaningClueCostText.text = hasFree ? "FREE" : "10";
+            meaningClueCostText.color = hasFree ? Color.white : UITheme.GoldSoft;
+            meaningClueCostText.fontSize = hasFree ? 20f : 22f;
+        }
+        if (meaningClueCostBg != null)
+        {
+            Sprite sp = UITheme.LoadProSprite(hasFree ? "btn_emerald_pill" : "panel_glass_header");
+            if (sp != null) meaningClueCostBg.sprite = sp;
+        }
+    }
+
+    public RectTransform GetBonusJarRect() => bonusJarTransform as RectTransform;
+
+    public void SetHintNudgeActive(bool active)
+    {
+        if (hintNudgeRoutine != null)
+        {
+            StopCoroutine(hintNudgeRoutine);
+            hintNudgeRoutine = null;
+        }
+        if (hintNudgeRing != null)
+            hintNudgeRing.SetActive(active);
+        if (active && hintBtnTransform != null && gameObject.activeInHierarchy)
+            hintNudgeRoutine = StartCoroutine(HintNudgePulseRoutine());
+        else if (hintBtnTransform != null)
+            hintBtnTransform.localScale = Vector3.one;
+    }
+
+    IEnumerator HintNudgePulseRoutine()
+    {
+        UIButtonJuice juice = hintBtnTransform != null ? hintBtnTransform.GetComponent<UIButtonJuice>() : null;
+        while (hintNudgeRing != null && hintNudgeRing.activeSelf)
+        {
+            float s = 1f + 0.08f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3.2f));
+            if (hintBtnTransform != null && (juice == null || !juice.IsPressed))
+                hintBtnTransform.localScale = Vector3.one * s;
+            if (hintNudgeRing != null)
+            {
+                float ringS = 1f + 0.16f * Mathf.Sin(Time.unscaledTime * 4.5f);
+                hintNudgeRing.transform.localScale = Vector3.one * ringS;
+            }
+            yield return null;
+        }
+    }
+
+    public void PlayWinConfetti()
+    {
+        if (canvas != null && gameObject.activeInHierarchy)
+            GameVFX.SpawnConfettiBurst(this, canvas.transform, 42);
     }
 
     IEnumerator ComboBannerRoutine()
@@ -615,6 +846,12 @@ public class GameplayUIPolish : MonoBehaviour
         {
             modePillObj.SetActive(true);
             modePillLabel.color = Color.white;
+        }
+        else if (gameManager != null && gameManager.IsEndlessMode)
+        {
+            modePillObj.SetActive(true);
+            modePillLabel.text = $"VÔ TẬN  •  KỶ LỤC {PlayerProfile.GetBestEndlessStreak()}";
+            modePillLabel.color = new Color(1f, 0.88f, 0.56f);
         }
         else if (isDaily)
         {
@@ -735,7 +972,8 @@ public class GameplayUIPolish : MonoBehaviour
         mr.offsetMax = new Vector2(-54f, -6f);
         wordMeaningText.lineSpacing = 12f;
 
-        CreatePopupPillButton(card.transform, "CloseMeaningBtn", "ĐÃ HIỂU", "btn_emerald_pill", new Vector2(0f, -172f), new Vector2(340f, 88f), HideWordMeaningPopup);
+        CreatePopupPillButton(card.transform, "SpeakMeaningBtn", "NGHE PHÁT ÂM", "btn_sky_pill", new Vector2(-175f, -172f), new Vector2(310f, 88f), () => WordPronouncer.Speak(activeMeaningSpeakWord));
+        CreatePopupPillButton(card.transform, "CloseMeaningBtn", "ĐÃ HIỂU", "btn_emerald_pill", new Vector2(175f, -172f), new Vector2(310f, 88f), HideWordMeaningPopup);
         wordMeaningPopup.SetActive(false);
     }
 
@@ -744,6 +982,7 @@ public class GameplayUIPolish : MonoBehaviour
         if (wordMeaningPopup == null || wordMeaningText == null || words == null || words.Count == 0) return;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
 
+        activeMeaningSpeakWord = words[0].word;
         var lines = new System.Collections.Generic.List<string>(words.Count);
         foreach (var wd in words)
             lines.Add($"<size=40><b>{wd.word.ToUpper()}</b></size>\n<color=#5E4632>{wd.meaning}</color>");
@@ -754,6 +993,7 @@ public class GameplayUIPolish : MonoBehaviour
         wordMeaningPopup.SetActive(true);
         Transform card = wordMeaningPopup.transform.Find("MeaningCard");
         StartCoroutine(PopupOpenRoutine(card != null ? card : wordMeaningPopup.transform));
+        WordPronouncer.Speak(activeMeaningSpeakWord, forceEvenIfAutoOff: false);
     }
 
     public void HideWordMeaningPopup()

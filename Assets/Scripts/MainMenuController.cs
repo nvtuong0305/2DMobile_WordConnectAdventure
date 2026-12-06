@@ -16,10 +16,12 @@ public class MainMenuController : MonoBehaviour
     private Canvas mainCanvas;
     private GameObject resetBackdrop;
     private TextMeshProUGUI statsText;
+    private TextMeshProUGUI statsStarText;
     private TextMeshProUGUI footerWorldText;
     private TextMeshProUGUI playButtonLabel;
     private Image bgmToggleImg;
     private Image sfxToggleImg;
+    private Image pronounceToggleImg;
     private Image hapticToggleImg;
     private CanvasGroup menuToastGroup;
     private TextMeshProUGUI menuToastText;
@@ -316,6 +318,7 @@ public class MainMenuController : MonoBehaviour
 
         if (mainCanvas.transform.Find("MenuStatsPill") == null)
         {
+            Sprite starSprite = UITheme.LoadProSprite("icon_star");
             GameObject pill = UITheme.CreateImageObject("MenuStatsPill", mainCanvas.transform, headerSprite, Color.white, sliced: true, raycastTarget: true);
             RectTransform rect = pill.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
@@ -335,20 +338,48 @@ public class MainMenuController : MonoBehaviour
                 RectTransform cRect = coinObj.GetComponent<RectTransform>();
                 cRect.anchorMin = cRect.anchorMax = new Vector2(0f, 0.5f);
                 cRect.pivot = new Vector2(0.5f, 0.5f);
-                cRect.anchoredPosition = new Vector2(48f, 0f);
-                cRect.sizeDelta = new Vector2(58f, 58f);
+                cRect.anchoredPosition = new Vector2(46f, 0f);
+                cRect.sizeDelta = new Vector2(54f, 54f);
                 coinObj.GetComponent<Image>().preserveAspect = true;
                 statsCoinIconRect = cRect;
             }
 
-            statsText = UITheme.CreateText("StatsText", pill.transform, "", 28f, UITheme.GoldSoft);
+            statsText = UITheme.CreateText("StatsText", pill.transform, "", 29f, UITheme.GoldSoft);
             RectTransform tRect = statsText.rectTransform;
-            tRect.anchorMin = Vector2.zero;
-            tRect.anchorMax = Vector2.one;
-            tRect.offsetMin = new Vector2(coinSprite != null ? 88f : 18f, 6f);
-            tRect.offsetMax = new Vector2(-18f, -6f);
+            tRect.anchorMin = new Vector2(0f, 0f);
+            tRect.anchorMax = new Vector2(0f, 1f);
+            tRect.pivot = new Vector2(0f, 0.5f);
+            tRect.anchoredPosition = new Vector2(82f, 0f);
+            tRect.sizeDelta = new Vector2(158f, 0f);
             statsText.alignment = TextAlignmentOptions.MidlineLeft;
             UITheme.AddShadow(statsText.gameObject, new Color(0f, 0f, 0f, 0.72f), new Vector2(2f, -2f));
+
+            GameObject divider = UITheme.CreateImageObject("StatsDivider", pill.transform, null, new Color(1f, 0.92f, 0.72f, 0.28f), sliced: false, raycastTarget: false);
+            RectTransform dRect = divider.GetComponent<RectTransform>();
+            dRect.anchorMin = dRect.anchorMax = new Vector2(0f, 0.5f);
+            dRect.pivot = new Vector2(0.5f, 0.5f);
+            dRect.anchoredPosition = new Vector2(252f, 0f);
+            dRect.sizeDelta = new Vector2(2f, 44f);
+
+            if (starSprite != null)
+            {
+                GameObject starObj = UITheme.CreateImageObject("StarIcon", pill.transform, starSprite, Color.white, sliced: false, raycastTarget: false);
+                RectTransform sRect = starObj.GetComponent<RectTransform>();
+                sRect.anchorMin = sRect.anchorMax = new Vector2(0f, 0.5f);
+                sRect.pivot = new Vector2(0.5f, 0.5f);
+                sRect.anchoredPosition = new Vector2(292f, 0f);
+                sRect.sizeDelta = new Vector2(46f, 46f);
+                starObj.GetComponent<Image>().preserveAspect = true;
+            }
+
+            statsStarText = UITheme.CreateText("StatsStarText", pill.transform, "", 29f, Color.white);
+            RectTransform stRect = statsStarText.rectTransform;
+            stRect.anchorMin = new Vector2(0f, 0f);
+            stRect.anchorMax = new Vector2(1f, 1f);
+            stRect.offsetMin = new Vector2(starSprite != null ? 324f : 266f, 6f);
+            stRect.offsetMax = new Vector2(-18f, -6f);
+            statsStarText.alignment = TextAlignmentOptions.MidlineLeft;
+            UITheme.AddShadow(statsStarText.gameObject, new Color(0f, 0f, 0f, 0.72f), new Vector2(2f, -2f));
         }
 
         if (mainCanvas.transform.Find("MenuShopButton") == null)
@@ -390,15 +421,20 @@ public class MainMenuController : MonoBehaviour
         if (mainCanvas.transform.Find("MenuFooterPill") != null) return;
 
         Sprite headerSp = UITheme.LoadProSprite("panel_glass_header") ?? UITheme.FallbackRoundedSprite;
-        GameObject footer = UITheme.CreateImageObject("MenuFooterPill", mainCanvas.transform, headerSp, new Color(1f, 1f, 1f, 0.92f), sliced: true, raycastTarget: false);
+        GameObject footer = UITheme.CreateImageObject("MenuFooterPill", mainCanvas.transform, headerSp, new Color(1f, 1f, 1f, 0.94f), sliced: true, raycastTarget: true);
         RectTransform fRect = footer.GetComponent<RectTransform>();
         fRect.anchorMin = fRect.anchorMax = new Vector2(0.5f, 0f);
         fRect.pivot = new Vector2(0.5f, 0.5f);
         fRect.anchoredPosition = new Vector2(0f, 98f + bottomOffset);
-        fRect.sizeDelta = new Vector2(660f, 64f);
+        fRect.sizeDelta = new Vector2(700f, 68f);
 
-        footerWorldText = UITheme.CreateText("FooterText", footer.transform, "", 25f, UITheme.GoldSoft);
-        UITheme.Stretch(footerWorldText.rectTransform, 12f);
+        Button fBtn = footer.AddComponent<Button>();
+        fBtn.targetGraphic = footer.GetComponent<Image>();
+        fBtn.onClick.AddListener(OpenPlayerProfileModal);
+        UITheme.AttachButtonJuice(footer, 0.96f);
+
+        footerWorldText = UITheme.CreateText("FooterText", footer.transform, "", 24f, UITheme.GoldSoft);
+        UITheme.Stretch(footerWorldText.rectTransform, 14f);
     }
 
     void RefreshPlayerInfo()
@@ -410,7 +446,10 @@ public class MainMenuController : MonoBehaviour
         string rank = PlayerProfile.GetPlayerRankTitle();
 
         if (statsText != null)
-            statsText.text = $"{coins} vàng  •  ★ {stars}";
+            statsText.text = coins.ToString();
+
+        if (statsStarText != null)
+            statsStarText.text = stars.ToString();
 
         if (playButtonLabel != null)
             playButtonLabel.text = unlocked > 0 ? $"TIẾP TỤC (MÀN {currentLevel})" : "BẮT ĐẦU CHƠI";
@@ -448,9 +487,9 @@ public class MainMenuController : MonoBehaviour
 
         dailyGiftBadge = CreateHubButton(dock.transform, "BtnDailyGift", "btn_circle_gift", "Quà Ngày", -348f, OpenDailyLoginModal);
         wheelBadge = CreateHubButton(dock.transform, "BtnLuckyWheel", "btn_circle_wheel", "Vòng Quay", -174f, OpenLuckyWheelModal);
-        dailyChallengeBadge = CreateHubButton(dock.transform, "BtnDailyChallenge", "btn_circle_daily", "Thử Thách", 0f, LaunchDailyChallenge);
+        dailyChallengeBadge = CreateHubButton(dock.transform, "BtnDailyChallenge", "btn_circle_daily", "Thử Thách", 0f, OpenChallengeHubModal);
         questsBadge = CreateHubButton(dock.transform, "BtnQuests", "btn_circle_quests", "Nhiệm Vụ", 174f, () => OpenQuestsAndAchievementsModal(true));
-        CreateHubButton(dock.transform, "BtnVocabBook", "btn_circle_book", "Từ Vựng", 348f, OpenVocabModal);
+        CreateHubButton(dock.transform, "BtnVocabBook", "btn_circle_book", "Từ Vựng", 348f, () => OpenVocabModal(false));
     }
 
     GameObject CreateHubButton(Transform parent, string name, string spriteName, string caption, float posX, UnityEngine.Events.UnityAction onClick)
@@ -603,6 +642,8 @@ public class MainMenuController : MonoBehaviour
             if (gold > 0)
             {
                 if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+                if (gold >= 85 && mainCanvas != null)
+                    GameVFX.SpawnConfettiBurst(this, mainCanvas.transform, 38);
                 RefreshPlayerInfo();
                 ShowMenuToast($"Nhận quà điểm danh +{gold} vàng!");
                 CloseActiveHubModal();
@@ -613,12 +654,77 @@ public class MainMenuController : MonoBehaviour
         UITheme.Stretch(cTxt.rectTransform, 6f);
     }
 
+    void OpenChallengeHubModal()
+    {
+        GameObject card;
+        CreateHubModalShell("CHẾ ĐỘ THỬ THÁCH", 860f, out card);
+
+        bool dailyDone = PlayerProfile.IsDailyChallengeCompletedToday();
+        int bestEndless = PlayerProfile.GetBestEndlessStreak();
+
+        // Card 1: Daily Challenge
+        GameObject dailyCard = UITheme.CreateImageObject("DailyChallengeCard", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
+        RectTransform dcr = dailyCard.GetComponent<RectTransform>();
+        dcr.anchorMin = dcr.anchorMax = new Vector2(0.5f, 0.5f);
+        dcr.anchoredPosition = new Vector2(0f, 150f);
+        dcr.sizeDelta = new Vector2(720f, 210f);
+
+        TextMeshProUGUI dTitle = UITheme.CreateText("DailyTitle", dailyCard.transform, "THỬ THÁCH HẰNG NGÀY", 30f, UITheme.WoodDark);
+        RectTransform dtr = dTitle.rectTransform;
+        dtr.anchorMin = new Vector2(0f, 0.68f); dtr.anchorMax = new Vector2(1f, 0.94f);
+        dtr.offsetMin = Vector2.zero; dtr.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI dDesc = UITheme.CreateText("DailyDesc", dailyCard.transform,
+            dailyDone ? "Bạn đã hoàn thành thử thách hôm nay (vẫn có thể luyện lại)" : "Hoàn thành màn chơi đặc biệt hôm nay để nhận +35 vàng!",
+            23f, UITheme.TextMuted, FontStyles.Normal);
+        RectTransform ddr = dDesc.rectTransform;
+        ddr.anchorMin = new Vector2(0f, 0.44f); ddr.anchorMax = new Vector2(1f, 0.70f);
+        ddr.offsetMin = new Vector2(24f, 0f); ddr.offsetMax = new Vector2(-24f, 0f);
+
+        CreateSettingPillRow(dailyCard.transform, "BtnStartDaily", dailyDone ? "CHƠI LẠI THỬ THÁCH NGÀY" : "CHƠI THỬ THÁCH NGÀY (+35)", "btn_emerald_pill", new Vector2(0f, -52f), LaunchDailyChallenge);
+
+        // Card 2: Endless Marathon Mode
+        GameObject endCard = UITheme.CreateImageObject("EndlessModeCard", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
+        RectTransform ecr = endCard.GetComponent<RectTransform>();
+        ecr.anchorMin = ecr.anchorMax = new Vector2(0.5f, 0.5f);
+        ecr.anchoredPosition = new Vector2(0f, -95f);
+        ecr.sizeDelta = new Vector2(720f, 224f);
+
+        TextMeshProUGUI eTitle = UITheme.CreateText("EndlessTitle", endCard.transform, "CHẾ ĐỘ VÔ TẬN (ENDLESS)", 30f, UITheme.WoodDark);
+        RectTransform etr = eTitle.rectTransform;
+        etr.anchorMin = new Vector2(0f, 0.68f); etr.anchorMax = new Vector2(1f, 0.94f);
+        etr.offsetMin = Vector2.zero; etr.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI eDesc = UITheme.CreateText("EndlessDesc", endCard.transform,
+            $"Chinh phục liên tiếp không giới hạn • Thưởng mốc +25 vàng mỗi 3 màn\nKỷ lục hiện tại: {bestEndless} màn liên tiếp",
+            22f, UITheme.TextMuted, FontStyles.Normal);
+        RectTransform edr = eDesc.rectTransform;
+        edr.anchorMin = new Vector2(0f, 0.40f); edr.anchorMax = new Vector2(1f, 0.70f);
+        edr.offsetMin = new Vector2(24f, 0f); edr.offsetMax = new Vector2(-24f, 0f);
+
+        CreateSettingPillRow(endCard.transform, "BtnStartEndless", "BẮT ĐẦU VÔ TẬN", "btn_gold_ribbon", new Vector2(0f, -56f), LaunchEndlessMode, darkText: true);
+    }
+
     void LaunchDailyChallenge()
     {
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         int dailyIdx = PlayerProfile.GetDailyChallengeLevelIndex(PlayerProfile.TotalGameLevels);
         PlayerPrefs.SetInt("SelectedLevel", dailyIdx);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 1);
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
+        PlayerPrefs.Save();
+
+        if (fadeGroup != null)
+            StartCoroutine(FadeAndLoadScene("Gameplay"));
+        else
+            SceneManager.LoadScene("Gameplay");
+    }
+
+    void LaunchEndlessMode()
+    {
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 1);
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
         PlayerPrefs.Save();
 
         if (fadeGroup != null)
@@ -654,58 +760,475 @@ public class MainMenuController : MonoBehaviour
         return cRect;
     }
 
-    void OpenVocabModal()
+    private static readonly (string word, string meaning)[] StarterQuizBank =
+    {
+        ("STAR", "Ngôi sao"),
+        ("BOOK", "Quyển sách"),
+        ("TREE", "Cái cây"),
+        ("SNOW", "Tuyết rơi"),
+        ("OCEAN", "Đại dương"),
+        ("LIGHT", "Ánh sáng"),
+        ("DREAM", "Giấc mơ"),
+        ("CLOUD", "Đám mây"),
+        ("FIRE", "Ngọn lửa"),
+        ("WIND", "Cơn gió"),
+        ("RIVER", "Dòng sông"),
+        ("GOLD", "Vàng ròng")
+    };
+
+    private int vocabQuizStreak = 0;
+    private bool quizStarredOnly = false;
+
+    void OpenVocabModal(bool showQuizTab = false)
     {
         GameObject card;
-        CreateHubModalShell("SỔ TAY TỪ VỰNG", 1040f, out card);
-        var entries = PlayerProfile.GetLearnedVocab();
+        CreateHubModalShell(showQuizTab ? "ÔN TẬP TỪ VỰNG" : "SỔ TAY TỪ VỰNG", 1080f, out card);
+        var learnedEntries = PlayerProfile.GetLearnedVocab();
 
-        TextMeshProUGUI sub = UITheme.CreateText("VocabSub", card.transform, $"Đã ghi nhớ: {entries.Count} từ vựng", 27f, UITheme.TextMuted);
-        RectTransform sRect = sub.rectTransform;
-        sRect.anchorMin = sRect.anchorMax = new Vector2(0.5f, 1f);
-        sRect.anchoredPosition = new Vector2(0f, -88f);
-        sRect.sizeDelta = new Vector2(760f, 44f);
+        Sprite listSp = UITheme.LoadProSprite(!showQuizTab ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
+        Sprite quizSp = UITheme.LoadProSprite(showQuizTab ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
 
-        GameObject content;
-        RectTransform cRect = CreateModalScrollArea(card.transform, 130f, 148f, out content);
+        GameObject lTab = UITheme.CreateImageObject("TabVocabList", card.transform, listSp, Color.white, true, true);
+        RectTransform ltr = lTab.GetComponent<RectTransform>();
+        ltr.anchorMin = ltr.anchorMax = new Vector2(0.5f, 1f);
+        ltr.anchoredPosition = new Vector2(-195f, -96f);
+        ltr.sizeDelta = new Vector2(360f, 68f);
+        Button lb = lTab.AddComponent<Button>();
+        lb.targetGraphic = lTab.GetComponent<Image>();
+        lb.onClick.AddListener(() => OpenVocabModal(false));
+        UITheme.AttachButtonJuice(lTab, 0.94f);
+        TextMeshProUGUI ltl = UITheme.CreateText("Txt", lTab.transform, $"SỔ TỪ ({learnedEntries.Count})", 24f, !showQuizTab ? UITheme.WoodDark : Color.white);
+        UITheme.Stretch(ltl.rectTransform, 4f);
 
-        if (entries.Count == 0)
+        GameObject qTab = UITheme.CreateImageObject("TabVocabQuiz", card.transform, quizSp, Color.white, true, true);
+        RectTransform qtr = qTab.GetComponent<RectTransform>();
+        qtr.anchorMin = qtr.anchorMax = new Vector2(0.5f, 1f);
+        qtr.anchoredPosition = new Vector2(195f, -96f);
+        qtr.sizeDelta = new Vector2(360f, 68f);
+        Button qb = qTab.AddComponent<Button>();
+        qb.targetGraphic = qTab.GetComponent<Image>();
+        qb.onClick.AddListener(() => OpenVocabModal(true));
+        UITheme.AttachButtonJuice(qTab, 0.94f);
+        int remQuiz = PlayerProfile.GetRemainingQuizRewardsToday();
+        string qTabLbl = remQuiz > 0 ? $"ÔN TẬP +{PlayerProfile.QuizCoinReward}" : "ÔN TẬP NHANH";
+        TextMeshProUGUI qtl = UITheme.CreateText("Txt", qTab.transform, qTabLbl, 24f, showQuizTab ? UITheme.WoodDark : Color.white);
+        UITheme.Stretch(qtl.rectTransform, 4f);
+
+        if (!showQuizTab)
         {
-            cRect.sizeDelta = new Vector2(0f, 240f);
-            TextMeshProUGUI empty = UITheme.CreateText("EmptyVocab", content.transform, "Sổ tay chưa có từ nào.\nHãy hoàn thành màn chơi đầu tiên để lưu từ mới kèm nghĩa tiếng Việt!", 30f, UITheme.WoodDark, FontStyles.Normal);
-            UITheme.Stretch(empty.rectTransform, 24f);
+            GameObject content;
+            RectTransform cRect = CreateModalScrollArea(card.transform, 146f, 148f, out content);
+
+            if (learnedEntries.Count == 0)
+            {
+                cRect.sizeDelta = new Vector2(0f, 260f);
+                TextMeshProUGUI empty = UITheme.CreateText("EmptyVocab", content.transform, "Sổ tay chưa có từ nào.\nHãy hoàn thành màn chơi đầu tiên hoặc chuyển sang tab Ôn Tập để luyện từ vựng ngay!", 29f, UITheme.WoodDark, FontStyles.Normal);
+                UITheme.Stretch(empty.rectTransform, 24f);
+                return;
+            }
+
+            const float rowH = 82f;
+            const float gap = 12f;
+            cRect.sizeDelta = new Vector2(0f, learnedEntries.Count * (rowH + gap) + 12f);
+            Sprite spkSp = UITheme.LoadProSprite("icon_sfx_on") ?? UITheme.FallbackCircleSprite;
+            Sprite starFullSp = UITheme.LoadProSprite("icon_star") ?? UITheme.FallbackCircleSprite;
+            Sprite starEmptySp = UITheme.LoadProSprite("icon_star_empty") ?? starFullSp;
+
+            for (int i = 0; i < learnedEntries.Count; i++)
+            {
+                string spokenWord = learnedEntries[i].word;
+                bool isStarred = PlayerProfile.IsVocabStarred(spokenWord);
+
+                GameObject row = UITheme.CreateImageObject($"VocabRow_{i}", content.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.88f), sliced: true, raycastTarget: true);
+                RectTransform rr = row.GetComponent<RectTransform>();
+                rr.anchorMin = new Vector2(0f, 1f);
+                rr.anchorMax = new Vector2(1f, 1f);
+                rr.pivot = new Vector2(0.5f, 1f);
+                rr.anchoredPosition = new Vector2(0f, -i * (rowH + gap));
+                rr.sizeDelta = new Vector2(0f, rowH);
+
+                Button rowBtn = row.AddComponent<Button>();
+                rowBtn.targetGraphic = row.GetComponent<Image>();
+                rowBtn.onClick.AddListener(() =>
+                {
+                    WordPronouncer.Speak(spokenWord);
+                    GameVFX.SpawnStarSparkles(this, row.transform, new Vector2(-280f, 0f), UITheme.Gold, 6, 0.65f);
+                    ShowMenuToast($"Phát âm: {spokenWord}");
+                });
+                UITheme.AttachButtonJuice(row, 0.97f);
+
+                GameObject spk = UITheme.CreateImageObject("SpeakIcon", row.transform, spkSp, Color.white, false, false);
+                RectTransform sr = spk.GetComponent<RectTransform>();
+                sr.anchorMin = sr.anchorMax = new Vector2(0f, 0.5f);
+                sr.anchoredPosition = new Vector2(38f, 0f);
+                sr.sizeDelta = new Vector2(44f, 44f);
+                spk.GetComponent<Image>().preserveAspect = true;
+
+                TextMeshProUGUI wordTxt = UITheme.CreateText("Word", row.transform, learnedEntries[i].word, 28f, UITheme.WoodDark);
+                wordTxt.alignment = TextAlignmentOptions.MidlineLeft;
+                RectTransform wr = wordTxt.rectTransform;
+                wr.anchorMin = new Vector2(0f, 0f);
+                wr.anchorMax = new Vector2(0.40f, 1f);
+                wr.offsetMin = new Vector2(74f, 4f);
+                wr.offsetMax = new Vector2(-6f, -4f);
+
+                TextMeshProUGUI meanTxt = UITheme.CreateText("Meaning", row.transform, learnedEntries[i].meaning, 24f, UITheme.TextMuted, FontStyles.Normal);
+                meanTxt.alignment = TextAlignmentOptions.MidlineRight;
+                RectTransform mr = meanTxt.rectTransform;
+                mr.anchorMin = new Vector2(0.40f, 0f);
+                mr.anchorMax = new Vector2(1f, 1f);
+                mr.offsetMin = new Vector2(6f, 4f);
+                mr.offsetMax = new Vector2(-78f, -4f);
+
+                GameObject starBtnObj = UITheme.CreateImageObject("StarToggleBtn", row.transform, isStarred ? starFullSp : starEmptySp, Color.white, false, true);
+                RectTransform stR = starBtnObj.GetComponent<RectTransform>();
+                stR.anchorMin = stR.anchorMax = new Vector2(1f, 0.5f);
+                stR.anchoredPosition = new Vector2(-40f, 0f);
+                stR.sizeDelta = new Vector2(46f, 46f);
+                Image starImg = starBtnObj.GetComponent<Image>();
+                starImg.preserveAspect = true;
+
+                Button starBtn = starBtnObj.AddComponent<Button>();
+                starBtn.targetGraphic = starImg;
+                starBtn.onClick.AddListener(() =>
+                {
+                    bool nowStarred = PlayerProfile.ToggleVocabStarred(spokenWord);
+                    starImg.sprite = nowStarred ? starFullSp : starEmptySp;
+                    if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+                    if (nowStarred)
+                        GameVFX.SpawnStarSparkles(this, row.transform, stR.anchoredPosition, UITheme.GoldSoft, 7, 0.65f);
+                    ShowMenuToast(nowStarred ? $"Đã ghim từ khó: {spokenWord}" : $"Đã bỏ ghim: {spokenWord}");
+                });
+                UITheme.AttachButtonJuice(starBtnObj, 0.86f);
+            }
             return;
         }
 
-        const float rowH = 82f;
-        const float gap = 12f;
-        cRect.sizeDelta = new Vector2(0f, entries.Count * (rowH + gap) + 12f);
-        for (int i = 0; i < entries.Count; i++)
+        // TAB 2: INTERACTIVE BILINGUAL FLASHCARD QUIZ
+        List<PlayerProfile.VocabEntry> pool = new List<PlayerProfile.VocabEntry>(learnedEntries);
+        foreach (var starter in StarterQuizBank)
         {
-            GameObject row = UITheme.CreateImageObject($"VocabRow_{i}", content.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.85f), sliced: true, raycastTarget: false);
-            RectTransform rr = row.GetComponent<RectTransform>();
-            rr.anchorMin = new Vector2(0f, 1f);
-            rr.anchorMax = new Vector2(1f, 1f);
-            rr.pivot = new Vector2(0.5f, 1f);
-            rr.anchoredPosition = new Vector2(0f, -i * (rowH + gap));
-            rr.sizeDelta = new Vector2(0f, rowH);
-
-            TextMeshProUGUI wordTxt = UITheme.CreateText("Word", row.transform, entries[i].word, 28f, UITheme.WoodDark);
-            wordTxt.alignment = TextAlignmentOptions.MidlineLeft;
-            RectTransform wr = wordTxt.rectTransform;
-            wr.anchorMin = new Vector2(0f, 0f);
-            wr.anchorMax = new Vector2(0.38f, 1f);
-            wr.offsetMin = new Vector2(24f, 4f);
-            wr.offsetMax = new Vector2(-8f, -4f);
-
-            TextMeshProUGUI meanTxt = UITheme.CreateText("Meaning", row.transform, entries[i].meaning, 25f, UITheme.TextMuted, FontStyles.Normal);
-            meanTxt.alignment = TextAlignmentOptions.MidlineRight;
-            RectTransform mr = meanTxt.rectTransform;
-            mr.anchorMin = new Vector2(0.38f, 0f);
-            mr.anchorMax = new Vector2(1f, 1f);
-            mr.offsetMin = new Vector2(8f, 4f);
-            mr.offsetMax = new Vector2(-24f, -4f);
+            if (pool.Count >= 16) break;
+            bool exists = pool.Exists(e => string.Equals(e.word, starter.word, System.StringComparison.OrdinalIgnoreCase));
+            if (!exists)
+                pool.Add(new PlayerProfile.VocabEntry { word = starter.word, meaning = starter.meaning });
         }
+
+        List<PlayerProfile.VocabEntry> starredEntries = PlayerProfile.GetStarredVocabEntries();
+        if (quizStarredOnly && starredEntries.Count == 0)
+            quizStarredOnly = false;
+
+        List<PlayerProfile.VocabEntry> targetPool = (quizStarredOnly && starredEntries.Count > 0) ? starredEntries : pool;
+        var correctEntry = targetPool[Random.Range(0, targetPool.Count)];
+
+        var options = new List<PlayerProfile.VocabEntry> { correctEntry };
+        var usedMeanings = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase) { correctEntry.meaning };
+        int guard = 0;
+        while (options.Count < 4 && guard < 80)
+        {
+            guard++;
+            var cand = pool[Random.Range(0, pool.Count)];
+            if (usedMeanings.Add(cand.meaning))
+                options.Add(cand);
+        }
+        for (int i = options.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            var tmp = options[i];
+            options[i] = options[j];
+            options[j] = tmp;
+        }
+
+        string statusLine = remQuiz > 0
+            ? $"Còn {remQuiz}/{PlayerProfile.MaxDailyQuizRewards} lượt thưởng +{PlayerProfile.QuizCoinReward} vàng hôm nay  •  Chuỗi đúng: {vocabQuizStreak}"
+            : $"Đã nhận đủ thưởng hôm nay  •  Luyện tập tự do (Chuỗi: {vocabQuizStreak})";
+        TextMeshProUGUI quizStatus = UITheme.CreateText("QuizStatus", card.transform, statusLine, 22f, UITheme.TextMuted);
+        RectTransform qsr = quizStatus.rectTransform;
+        qsr.anchorMin = qsr.anchorMax = new Vector2(0.5f, 1f);
+        qsr.anchoredPosition = new Vector2(0f, -152f);
+        qsr.sizeDelta = new Vector2(760f, 36f);
+
+        if (starredEntries.Count > 0)
+        {
+            Sprite fSp = UITheme.LoadProSprite(quizStarredOnly ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
+            GameObject fObj = UITheme.CreateImageObject("QuizFilterBtn", card.transform, fSp, Color.white, true, true);
+            RectTransform fr = fObj.GetComponent<RectTransform>();
+            fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 1f);
+            fr.anchoredPosition = new Vector2(0f, -198f);
+            fr.sizeDelta = new Vector2(480f, 44f);
+            Button fb = fObj.AddComponent<Button>();
+            fb.targetGraphic = fObj.GetComponent<Image>();
+            fb.onClick.AddListener(() =>
+            {
+                quizStarredOnly = !quizStarredOnly;
+                if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+                OpenVocabModal(true);
+            });
+            UITheme.AttachButtonJuice(fObj, 0.94f);
+            string fLbl = quizStarredOnly
+                ? $"Đang ôn: TỪ ĐÃ GHIM ({starredEntries.Count}) - chạm đổi"
+                : $"Đang ôn: TẤT CẢ TỪ ({pool.Count}) - chạm ôn {starredEntries.Count} từ ghim";
+            TextMeshProUGUI ft = UITheme.CreateText("Txt", fObj.transform, fLbl, 20f, quizStarredOnly ? UITheme.WoodDark : Color.white);
+            UITheme.Stretch(ft.rectTransform, 6f);
+        }
+
+        Sprite flashSp = UITheme.LoadProSprite("tile_revealed") ?? UITheme.FallbackRoundedSprite;
+        GameObject flashCard = UITheme.CreateImageObject("QuizWordCard", card.transform, flashSp, Color.white, true, false);
+        RectTransform fcr = flashCard.GetComponent<RectTransform>();
+        fcr.anchorMin = fcr.anchorMax = new Vector2(0.5f, 0.5f);
+        fcr.anchoredPosition = new Vector2(0f, 198f);
+        fcr.sizeDelta = new Vector2(680f, 176f);
+        UITheme.AddShadow(flashCard, new Color(0.18f, 0.10f, 0.02f, 0.28f), new Vector2(0f, -8f));
+
+        TextMeshProUGUI promptTxt = UITheme.CreateText("Prompt", flashCard.transform, "CHỌN NGHĨA ĐÚNG CỦA TỪ:", 21f, UITheme.TextMuted);
+        RectTransform prt = promptTxt.rectTransform;
+        prt.anchorMin = new Vector2(0f, 0.64f);
+        prt.anchorMax = new Vector2(1f, 0.94f);
+        prt.offsetMin = Vector2.zero;
+        prt.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI wordDisplay = UITheme.CreateText("WordDisplay", flashCard.transform, correctEntry.word, 60f, UITheme.WoodDark);
+        RectTransform wdr = wordDisplay.rectTransform;
+        wdr.anchorMin = new Vector2(0f, 0.08f);
+        wdr.anchorMax = new Vector2(1f, 0.68f);
+        wdr.offsetMin = new Vector2(16f, 0f);
+        wdr.offsetMax = new Vector2(-88f, 0f);
+
+        Sprite quizSpkSp = UITheme.LoadProSprite("icon_sfx_on") ?? UITheme.FallbackCircleSprite;
+        GameObject spkBtnObj = UITheme.CreateImageObject("QuizSpeakBtn", flashCard.transform, quizSpkSp, Color.white, false, true);
+        RectTransform skr = spkBtnObj.GetComponent<RectTransform>();
+        skr.anchorMin = skr.anchorMax = new Vector2(1f, 0.5f);
+        skr.anchoredPosition = new Vector2(-54f, -6f);
+        skr.sizeDelta = new Vector2(68f, 68f);
+        spkBtnObj.GetComponent<Image>().preserveAspect = true;
+        Button spkBtn = spkBtnObj.AddComponent<Button>();
+        spkBtn.targetGraphic = spkBtnObj.GetComponent<Image>();
+        spkBtn.onClick.AddListener(() => WordPronouncer.Speak(correctEntry.word));
+        UITheme.AttachButtonJuice(spkBtnObj, 0.90f);
+
+        WordPronouncer.Speak(correctEntry.word, forceEvenIfAutoOff: false);
+
+        bool answered = false;
+        var optionImages = new Image[options.Count];
+        var optionButtons = new Button[options.Count];
+
+        for (int i = 0; i < options.Count; i++)
+        {
+            int idx = i;
+            bool isRight = string.Equals(options[i].word, correctEntry.word, System.StringComparison.OrdinalIgnoreCase);
+            float posY = 24f - i * 96f;
+
+            Sprite optSp = UITheme.LoadProSprite("panel_glass_header") ?? UITheme.FallbackRoundedSprite;
+            GameObject optObj = UITheme.CreateImageObject($"QuizOpt_{i}", card.transform, optSp, Color.white, true, true);
+            RectTransform or = optObj.GetComponent<RectTransform>();
+            or.anchorMin = or.anchorMax = new Vector2(0.5f, 0.5f);
+            or.anchoredPosition = new Vector2(0f, posY);
+            or.sizeDelta = new Vector2(680f, 82f);
+            UITheme.AddShadow(optObj, new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, -5f));
+
+            Image optImg = optObj.GetComponent<Image>();
+            Button optBtn = optObj.AddComponent<Button>();
+            optBtn.targetGraphic = optImg;
+            UITheme.AttachButtonJuice(optObj, 0.95f);
+
+            optionImages[i] = optImg;
+            optionButtons[i] = optBtn;
+
+            TextMeshProUGUI optTxt = UITheme.CreateText("Txt", optObj.transform, options[i].meaning, 28f, Color.white);
+            UITheme.Stretch(optTxt.rectTransform, 16f);
+
+            optBtn.onClick.AddListener(() =>
+            {
+                if (answered) return;
+                answered = true;
+                for (int b = 0; b < optionButtons.Length; b++)
+                    if (optionButtons[b] != null) optionButtons[b].interactable = false;
+
+                Sprite greenSp = UITheme.LoadProSprite("btn_emerald_pill");
+                Sprite redSp = UITheme.LoadProSprite("btn_coral_pill");
+
+                if (isRight)
+                {
+                    vocabQuizStreak++;
+                    if (greenSp != null) optImg.sprite = greenSp;
+                    if (SoundManager.instance != null) SoundManager.instance.PlayCorrect();
+                    GameVFX.SpawnStarSparkles(this, card.transform, or.anchoredPosition, UITheme.GoldSoft, 10, 0.9f);
+                    int coin = PlayerProfile.ClaimVocabQuizReward();
+                    if (coin > 0)
+                    {
+                        GameVFX.SpawnCoinBurst(this, optObj.transform.position, statsCoinIconRect, 5);
+                        ShowMenuToast($"Chính xác! +{coin} vàng (Chuỗi {vocabQuizStreak})");
+                    }
+                    else
+                    {
+                        ShowMenuToast($"Chính xác! Chuỗi đúng {vocabQuizStreak}");
+                    }
+                    RefreshPlayerInfo();
+                    StartCoroutine(NextQuizQuestionAfterDelay(0.85f));
+                }
+                else
+                {
+                    vocabQuizStreak = 0;
+                    if (redSp != null) optImg.sprite = redSp;
+                    for (int k = 0; k < options.Count; k++)
+                    {
+                        if (string.Equals(options[k].word, correctEntry.word, System.StringComparison.OrdinalIgnoreCase) && greenSp != null)
+                            optionImages[k].sprite = greenSp;
+                    }
+                    if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+                    ShowMenuToast($"Đáp án đúng: {correctEntry.meaning}");
+                    StartCoroutine(NextQuizQuestionAfterDelay(1.15f));
+                }
+            });
+        }
+    }
+
+    IEnumerator NextQuizQuestionAfterDelay(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (activeHubModal != null)
+            OpenVocabModal(true);
+    }
+
+    void OpenPlayerProfileModal()
+    {
+        GameObject card;
+        CreateHubModalShell("HỒ SƠ HÀNH TRÌNH", 960f, out card);
+
+        int stars = PlayerProfile.GetTotalStars(PlayerProfile.TotalGameLevels);
+        int nextRankStars = PlayerProfile.GetNextRankStars();
+        int completed = PlayerProfile.GetCompletedLevelsCount();
+        int vocabCount = PlayerProfile.GetLearnedVocab().Count;
+        int bestCombo = PlayerProfile.GetBestCombo();
+        int bonusWords = PlayerProfile.GetTotalBonusWords();
+        int quizSolved = PlayerProfile.GetTotalQuizCorrect();
+        string rank = PlayerProfile.GetPlayerRankTitle();
+
+        Sprite ribSp = UITheme.LoadProSprite("btn_gold_ribbon") ?? UITheme.FallbackRoundedSprite;
+        GameObject rankBanner = UITheme.CreateImageObject("RankBanner", card.transform, ribSp, Color.white, true, false);
+        RectTransform rbr = rankBanner.GetComponent<RectTransform>();
+        rbr.anchorMin = rbr.anchorMax = new Vector2(0.5f, 0.5f);
+        rbr.anchoredPosition = new Vector2(0f, 255f);
+        rbr.sizeDelta = new Vector2(620f, 86f);
+        TextMeshProUGUI rankTxt = UITheme.CreateText("RankTxt", rankBanner.transform, $"DANH HIỆU: {rank.ToUpper()}", 30f, UITheme.WoodDark);
+        UITheme.Stretch(rankTxt.rectTransform, 10f);
+
+        // Rank progress bar
+        GameObject track = UITheme.CreateImageObject("RankTrack", card.transform, UITheme.FallbackRoundedSprite, new Color(0.26f, 0.17f, 0.10f, 0.24f), true, false);
+        RectTransform tr = track.GetComponent<RectTransform>();
+        tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+        tr.anchoredPosition = new Vector2(0f, 178f);
+        tr.sizeDelta = new Vector2(660f, 34f);
+
+        GameObject fill = UITheme.CreateImageObject("RankFill", track.transform, UITheme.FallbackRoundedSprite, UITheme.Emerald, true, false);
+        UITheme.Stretch(fill.GetComponent<RectTransform>(), 3f);
+        Image fillImg = fill.GetComponent<Image>();
+        fillImg.type = Image.Type.Filled;
+        fillImg.fillMethod = Image.FillMethod.Horizontal;
+        fillImg.fillAmount = nextRankStars > 0 ? Mathf.Clamp01((float)stars / nextRankStars) : 1f;
+
+        TextMeshProUGUI progTxt = UITheme.CreateText("ProgTxt", card.transform, $"Tiến độ thăng cấp: {stars}/{nextRankStars} sao", 22f, UITheme.TextMuted);
+        RectTransform ptr = progTxt.rectTransform;
+        ptr.anchorMin = ptr.anchorMax = new Vector2(0.5f, 0.5f);
+        ptr.anchoredPosition = new Vector2(0f, 140f);
+        ptr.sizeDelta = new Vector2(660f, 34f);
+
+        // 2x2 Stat Grid Cards
+        CreateProfileStatCard(card.transform, new Vector2(-172f, 20f), "MÀN ĐÃ VƯỢT", $"{completed}/{PlayerProfile.TotalGameLevels}");
+        CreateProfileStatCard(card.transform, new Vector2(172f, 20f), "TỔNG NGÔI SAO", $"{stars}/{PlayerProfile.TotalGameLevels * 3}");
+        CreateProfileStatCard(card.transform, new Vector2(-172f, -135f), "TỪ VỰNG ĐÃ HỌC", $"{vocabCount} từ");
+        CreateProfileStatCard(card.transform, new Vector2(172f, -135f), "COMBO CAO NHẤT", $"x{bestCombo}");
+
+        TextMeshProUGUI extraTxt = UITheme.CreateText("ExtraStats", card.transform,
+            $"Từ ẩn: {bonusWords}  •  Ôn tập đúng: {quizSolved}  •  Kỷ lục Vô Tận: {PlayerProfile.GetBestEndlessStreak()} màn", 22f, UITheme.TextMuted);
+        RectTransform exr = extraTxt.rectTransform;
+        exr.anchorMin = exr.anchorMax = new Vector2(0.5f, 0.5f);
+        exr.anchoredPosition = new Vector2(0f, -238f);
+        exr.sizeDelta = new Vector2(760f, 40f);
+
+        CreateHalfSettingPill(card.transform, "GoThemesBtn", "GIAO DIỆN", "btn_sky_pill", new Vector2(-175f, -310f), OpenCoinShopModal);
+        CreateHalfSettingPill(card.transform, "GoBackupBtn", "SAO LƯU / KHÔI PHỤC", "btn_emerald_pill", new Vector2(175f, -310f), OpenBackupRestoreModal);
+    }
+
+    void CreateHalfSettingPill(Transform parent, string name, string label, string spriteName, Vector2 pos, UnityEngine.Events.UnityAction onClick)
+    {
+        Sprite sp = UITheme.LoadProSprite(spriteName) ?? UITheme.FallbackRoundedSprite;
+        GameObject obj = UITheme.CreateImageObject(name, parent, sp, Color.white, true, true);
+        RectTransform rt = obj.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(332f, 82f);
+        UITheme.AddShadow(obj, new Color(0f, 0f, 0f, 0.30f), new Vector2(0f, -5f));
+
+        Button btn = obj.AddComponent<Button>();
+        btn.targetGraphic = obj.GetComponent<Image>();
+        btn.onClick.AddListener(onClick);
+        UITheme.AttachButtonJuice(obj, 0.94f);
+
+        TextMeshProUGUI txt = UITheme.CreateText("Txt", obj.transform, label, 24f, Color.white);
+        UITheme.Stretch(txt.rectTransform, 8f);
+    }
+
+    void OpenBackupRestoreModal()
+    {
+        GameObject card;
+        CreateHubModalShell("SAO LƯU TIẾN ĐỘ", 740f, out card);
+
+        TextMeshProUGUI desc = UITheme.CreateText("BackupDesc", card.transform,
+            "Sao chép mã sao lưu để giữ an toàn toàn bộ màn chơi, vàng, sao, giao diện và sổ tay từ vựng khi đổi thiết bị.\n\nĐể khôi phục, sao chép mã sao lưu cũ rồi nhấn Khôi Phục.",
+            26f, UITheme.WoodDark, FontStyles.Normal);
+        desc.lineSpacing = 8f;
+        RectTransform dr = desc.rectTransform;
+        dr.anchorMin = new Vector2(0f, 0.44f);
+        dr.anchorMax = new Vector2(1f, 0.84f);
+        dr.offsetMin = new Vector2(56f, 0f);
+        dr.offsetMax = new Vector2(-56f, 0f);
+
+        CreateSettingPillRow(card.transform, "CopyBackupBtn", "SAO CHÉP MÃ SAO LƯU", "btn_sky_pill", new Vector2(0f, -64f), () =>
+        {
+            CloudSaveBridge.BackupToClipboard();
+            if (SoundManager.instance != null) SoundManager.instance.PlayCoin();
+            ShowMenuToast("Đã sao chép mã sao lưu vào bộ nhớ tạm!");
+        });
+
+        CreateSettingPillRow(card.transform, "RestoreBackupBtn", "KHÔI PHỤC TỪ BỘ NHỚ TẠM", "btn_gold_ribbon", new Vector2(0f, -168f), () =>
+        {
+            if (CloudSaveBridge.RestoreFromClipboard())
+            {
+                if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+                RefreshPlayerInfo();
+                ShowMenuToast("Khôi phục dữ liệu thành công!");
+                OpenPlayerProfileModal();
+            }
+            else
+            {
+                if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+                ShowMenuToast("Không tìm thấy mã sao lưu hợp lệ trong bộ nhớ tạm!");
+            }
+        }, darkText: true);
+    }
+
+    void CreateProfileStatCard(Transform parent, Vector2 pos, string title, string val)
+    {
+        GameObject box = UITheme.CreateImageObject("StatCard_" + title, parent, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
+        RectTransform br = box.GetComponent<RectTransform>();
+        br.anchorMin = br.anchorMax = new Vector2(0.5f, 0.5f);
+        br.anchoredPosition = pos;
+        br.sizeDelta = new Vector2(320f, 134f);
+
+        TextMeshProUGUI tTxt = UITheme.CreateText("Title", box.transform, title, 21f, UITheme.TextMuted);
+        RectTransform tr = tTxt.rectTransform;
+        tr.anchorMin = new Vector2(0f, 0.56f);
+        tr.anchorMax = new Vector2(1f, 0.92f);
+        tr.offsetMin = Vector2.zero;
+        tr.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI vTxt = UITheme.CreateText("Value", box.transform, val, 36f, UITheme.WoodDark);
+        RectTransform vr = vTxt.rectTransform;
+        vr.anchorMin = new Vector2(0f, 0.10f);
+        vr.anchorMax = new Vector2(1f, 0.60f);
+        vr.offsetMin = Vector2.zero;
+        vr.offsetMax = Vector2.zero;
     }
 
     void OpenLuckyWheelModal()
@@ -817,6 +1340,8 @@ public class MainMenuController : MonoBehaviour
         PlayerProfile.AddCoins(gold);
         if (SoundManager.instance != null) SoundManager.instance.PlayWin();
         if (wheelRt != null) GameVFX.SpawnCoinBurst(this, wheelRt.position, statsCoinIconRect, 8);
+        if (gold >= 60 && mainCanvas != null)
+            GameVFX.SpawnConfettiBurst(this, mainCanvas.transform, 42);
         RefreshPlayerInfo();
         if (prizeDesc != null) prizeDesc.text = $"<color=#C67C00>CHÚC MỪNG! BẠN TRÚNG +{gold} VÀNG!</color>";
         ShowMenuToast($"Vòng quay may mắn: +{gold} vàng!");
@@ -986,10 +1511,11 @@ public class MainMenuController : MonoBehaviour
         GameObject card;
         CreateHubModalShell("CÀI ĐẶT", 1160f, out card);
 
-        // Hàng 3 nút tròn điều khiển Nhạc nền / Âm thanh / Rung phản hồi
-        bgmToggleImg = CreateSettingCircleToggle(card.transform, "SettingBGM", new Vector2(-240f, 355f), "Nhạc nền", ToggleMenuBGM);
-        sfxToggleImg = CreateSettingCircleToggle(card.transform, "SettingSFX", new Vector2(0f, 355f), "Âm thanh", ToggleMenuSFX);
-        hapticToggleImg = CreateSettingCircleToggle(card.transform, "SettingHaptic", new Vector2(240f, 355f), "Rung", ToggleMenuHaptics);
+        // Hàng 4 nút tròn điều khiển Nhạc nền / Âm thanh / Phát âm / Rung phản hồi
+        bgmToggleImg = CreateSettingCircleToggle(card.transform, "SettingBGM", new Vector2(-270f, 355f), "Nhạc nền", ToggleMenuBGM, 112f);
+        sfxToggleImg = CreateSettingCircleToggle(card.transform, "SettingSFX", new Vector2(-90f, 355f), "Âm thanh", ToggleMenuSFX, 112f);
+        pronounceToggleImg = CreateSettingCircleToggle(card.transform, "SettingPronounce", new Vector2(90f, 355f), "Phát âm", ToggleMenuPronounce, 112f);
+        hapticToggleImg = CreateSettingCircleToggle(card.transform, "SettingHaptic", new Vector2(270f, 355f), "Rung", ToggleMenuHaptics, 112f);
         RefreshAudioButtons();
 
         // Hai thanh trượt Âm lượng Nhạc nền & Hiệu ứng
@@ -1078,13 +1604,13 @@ public class MainMenuController : MonoBehaviour
         slider.onValueChanged.AddListener(onChanged);
     }
 
-    Image CreateSettingCircleToggle(Transform parent, string name, Vector2 pos, string caption, UnityEngine.Events.UnityAction onClick)
+    Image CreateSettingCircleToggle(Transform parent, string name, Vector2 pos, string caption, UnityEngine.Events.UnityAction onClick, float size = 126f)
     {
         GameObject obj = UITheme.CreateImageObject(name, parent, UITheme.FallbackCircleSprite, Color.white, sliced: false, raycastTarget: true);
         RectTransform rt = obj.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = pos;
-        rt.sizeDelta = new Vector2(126f, 126f);
+        rt.sizeDelta = new Vector2(size, size);
         Image img = obj.GetComponent<Image>();
         img.preserveAspect = true;
         UITheme.AddShadow(obj, new Color(0.10f, 0.05f, 0.02f, 0.36f), new Vector2(0f, -6f));
@@ -1122,7 +1648,9 @@ public class MainMenuController : MonoBehaviour
         UITheme.Stretch(txt.rectTransform, 10f);
     }
 
-    void OpenCoinShopModal()
+    void OpenCoinShopModal() => OpenCoinShopModal(false);
+
+    void OpenCoinShopModal(bool showTrailsTab)
     {
         GameObject card;
         CreateHubModalShell("CỬA HÀNG & GIAO DIỆN", 1080f, out card);
@@ -1138,7 +1666,7 @@ public class MainMenuController : MonoBehaviour
         ir.sizeDelta = new Vector2(820f, 48f);
 
         bool canAd = AdRewardService.CanWatchRewardedAd();
-        CreateSettingPillRow(card.transform, "ShopAdBtn", canAd ? "XEM QUẢNG CÁO (+50 VÀNG)" : "HẾT LƯỢT QUẢNG CÁO HÔM NAY", canAd ? "btn_gold_ribbon" : "panel_glass_header", new Vector2(0f, 344f), () =>
+        CreateSettingPillRow(card.transform, "ShopAdBtn", canAd ? "XEM QUẢNG CÁO (+50 VÀNG)" : "HẾT LƯỢT QUẢNG CÁO HÔM NAY", canAd ? "btn_gold_ribbon" : "panel_glass_header", new Vector2(0f, 348f), () =>
         {
             if (!AdRewardService.CanWatchRewardedAd())
             {
@@ -1151,37 +1679,141 @@ public class MainMenuController : MonoBehaviour
                 if (SoundManager.instance != null) SoundManager.instance.PlayWin();
                 RefreshPlayerInfo();
                 ShowMenuToast("Nhận thưởng +50 vàng!");
-                OpenCoinShopModal();
+                OpenCoinShopModal(showTrailsTab);
             });
         }, darkText: canAd);
 
-        TextMeshProUGUI sec = UITheme.CreateText("ThemeSec", card.transform, "GIAO DIỆN BẢNG CHỮ", 28f, UITheme.WoodDark);
-        RectTransform sr = sec.rectTransform;
-        sr.anchorMin = sr.anchorMax = new Vector2(0.5f, 1f);
-        sr.anchoredPosition = new Vector2(0f, -262f);
-        sr.sizeDelta = new Vector2(800f, 46f);
+        Sprite themeTabSp = UITheme.LoadProSprite(!showTrailsTab ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
+        Sprite trailTabSp = UITheme.LoadProSprite(showTrailsTab ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
 
-        int equipped = PlayerProfile.GetEquippedTheme();
-        for (int t = 0; t < PlayerProfile.Themes.Length; t++)
+        GameObject tTab = UITheme.CreateImageObject("TabThemes", card.transform, themeTabSp, Color.white, true, true);
+        RectTransform ttrTab = tTab.GetComponent<RectTransform>();
+        ttrTab.anchorMin = ttrTab.anchorMax = new Vector2(0.5f, 1f);
+        ttrTab.anchoredPosition = new Vector2(-195f, -264f);
+        ttrTab.sizeDelta = new Vector2(360f, 64f);
+        Button tb = tTab.AddComponent<Button>();
+        tb.targetGraphic = tTab.GetComponent<Image>();
+        tb.onClick.AddListener(() => OpenCoinShopModal(false));
+        UITheme.AttachButtonJuice(tTab, 0.94f);
+        TextMeshProUGUI ttl = UITheme.CreateText("Txt", tTab.transform, "GIAO DIỆN BẢNG", 23f, !showTrailsTab ? UITheme.WoodDark : Color.white);
+        UITheme.Stretch(ttl.rectTransform, 4f);
+
+        GameObject trTab = UITheme.CreateImageObject("TabTrails", card.transform, trailTabSp, Color.white, true, true);
+        RectTransform trrTab = trTab.GetComponent<RectTransform>();
+        trrTab.anchorMin = trrTab.anchorMax = new Vector2(0.5f, 1f);
+        trrTab.anchoredPosition = new Vector2(195f, -264f);
+        trrTab.sizeDelta = new Vector2(360f, 64f);
+        Button trb = trTab.AddComponent<Button>();
+        trb.targetGraphic = trTab.GetComponent<Image>();
+        trb.onClick.AddListener(() => OpenCoinShopModal(true));
+        UITheme.AttachButtonJuice(trTab, 0.94f);
+        TextMeshProUGUI trtl = UITheme.CreateText("Txt", trTab.transform, "VỆT KÉO CHỮ", 23f, showTrailsTab ? UITheme.WoodDark : Color.white);
+        UITheme.Stretch(trtl.rectTransform, 4f);
+
+        if (!showTrailsTab)
         {
-            var th = PlayerProfile.Themes[t];
-            bool unlocked = PlayerProfile.IsThemeUnlocked(t);
-            bool isEquipped = (t == equipped);
-            float yPos = 158f - t * 124f;
+            int equipped = PlayerProfile.GetEquippedTheme();
+            for (int t = 0; t < PlayerProfile.Themes.Length; t++)
+            {
+                var th = PlayerProfile.Themes[t];
+                bool unlocked = PlayerProfile.IsThemeUnlocked(t);
+                bool isEquipped = (t == equipped);
+                float yPos = 148f - t * 118f;
 
-            GameObject row = UITheme.CreateImageObject($"ThemeRow_{t}", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
+                GameObject row = UITheme.CreateImageObject($"ThemeRow_{t}", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
+                RectTransform rr = row.GetComponent<RectTransform>();
+                rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0.5f);
+                rr.anchoredPosition = new Vector2(0f, yPos);
+                rr.sizeDelta = new Vector2(790f, 104f);
+
+                GameObject swatch = UITheme.CreateImageObject("Swatch", row.transform, UITheme.FallbackCircleSprite, th.lineStart, false, false);
+                RectTransform swr = swatch.GetComponent<RectTransform>();
+                swr.anchorMin = swr.anchorMax = new Vector2(0f, 0.5f);
+                swr.anchoredPosition = new Vector2(46f, 0f);
+                swr.sizeDelta = new Vector2(54f, 54f);
+
+                TextMeshProUGUI tTitle = UITheme.CreateText("Title", row.transform, th.name, 26f, UITheme.WoodDark);
+                tTitle.alignment = TextAlignmentOptions.MidlineLeft;
+                RectTransform ttr = tTitle.rectTransform;
+                ttr.anchorMin = new Vector2(0f, 0.48f);
+                ttr.anchorMax = new Vector2(0.66f, 0.92f);
+                ttr.offsetMin = new Vector2(90f, 0f);
+                ttr.offsetMax = Vector2.zero;
+
+                TextMeshProUGUI tDesc = UITheme.CreateText("Desc", row.transform, th.desc, 22f, UITheme.TextMuted, FontStyles.Normal);
+                tDesc.alignment = TextAlignmentOptions.MidlineLeft;
+                RectTransform tdr = tDesc.rectTransform;
+                tdr.anchorMin = new Vector2(0f, 0.08f);
+                tdr.anchorMax = new Vector2(0.66f, 0.48f);
+                tdr.offsetMin = new Vector2(90f, 0f);
+                tdr.offsetMax = Vector2.zero;
+
+                string btnSp = isEquipped ? "btn_emerald_pill" : (unlocked ? "btn_sky_pill" : "btn_gold_ribbon");
+                string btnTxt = isEquipped ? "ĐANG DÙNG" : (unlocked ? "TRANG BỊ" : $"MUA {th.price}");
+                Sprite sp = UITheme.LoadProSprite(btnSp) ?? UITheme.FallbackRoundedSprite;
+                GameObject btnObj = UITheme.CreateImageObject("ThemeBtn", row.transform, sp, Color.white, true, !isEquipped);
+                RectTransform br = btnObj.GetComponent<RectTransform>();
+                br.anchorMin = br.anchorMax = new Vector2(1f, 0.5f);
+                br.anchoredPosition = new Vector2(-120f, 0f);
+                br.sizeDelta = new Vector2(204f, 70f);
+
+                if (!isEquipped)
+                {
+                    int themeIdx = t;
+                    Button b = btnObj.AddComponent<Button>();
+                    b.targetGraphic = btnObj.GetComponent<Image>();
+                    b.onClick.AddListener(() =>
+                    {
+                        if (PlayerProfile.IsThemeUnlocked(themeIdx))
+                        {
+                            PlayerProfile.EquipTheme(themeIdx);
+                            if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+                            ShowMenuToast($"Đã trang bị: {th.name}");
+                            OpenCoinShopModal(false);
+                        }
+                        else if (PlayerProfile.PurchaseTheme(themeIdx))
+                        {
+                            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+                            RefreshPlayerInfo();
+                            ShowMenuToast($"Đã mua và trang bị {th.name}!");
+                            OpenCoinShopModal(false);
+                        }
+                        else
+                        {
+                            if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+                            ShowMenuToast($"Cần {th.price} vàng để mở khóa giao diện này!");
+                        }
+                    });
+                    UITheme.AttachButtonJuice(btnObj, 0.92f);
+                }
+
+                TextMeshProUGUI bt = UITheme.CreateText("Txt", btnObj.transform, btnTxt, 23f, !unlocked ? UITheme.WoodDark : Color.white);
+                UITheme.Stretch(bt.rectTransform, 6f);
+            }
+            return;
+        }
+
+        int equippedTrail = PlayerProfile.GetEquippedTrail();
+        for (int t = 0; t < PlayerProfile.SwipeTrails.Length; t++)
+        {
+            var tr = PlayerProfile.SwipeTrails[t];
+            bool unlocked = PlayerProfile.IsTrailUnlocked(t);
+            bool isEquipped = (t == equippedTrail);
+            float yPos = 148f - t * 118f;
+
+            GameObject row = UITheme.CreateImageObject($"TrailRow_{t}", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
             RectTransform rr = row.GetComponent<RectTransform>();
             rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0.5f);
             rr.anchoredPosition = new Vector2(0f, yPos);
-            rr.sizeDelta = new Vector2(790f, 108f);
+            rr.sizeDelta = new Vector2(790f, 104f);
 
-            GameObject swatch = UITheme.CreateImageObject("Swatch", row.transform, UITheme.FallbackCircleSprite, th.lineStart, false, false);
+            GameObject swatch = UITheme.CreateImageObject("TrailSwatch", row.transform, UITheme.StarSparkSprite ?? UITheme.FallbackCircleSprite, tr.startColor, false, false);
             RectTransform swr = swatch.GetComponent<RectTransform>();
             swr.anchorMin = swr.anchorMax = new Vector2(0f, 0.5f);
             swr.anchoredPosition = new Vector2(46f, 0f);
-            swr.sizeDelta = new Vector2(54f, 54f);
+            swr.sizeDelta = new Vector2(56f, 56f);
 
-            TextMeshProUGUI tTitle = UITheme.CreateText("Title", row.transform, th.name, 26f, UITheme.WoodDark);
+            TextMeshProUGUI tTitle = UITheme.CreateText("Title", row.transform, tr.name, 26f, UITheme.WoodDark);
             tTitle.alignment = TextAlignmentOptions.MidlineLeft;
             RectTransform ttr = tTitle.rectTransform;
             ttr.anchorMin = new Vector2(0f, 0.48f);
@@ -1189,7 +1821,7 @@ public class MainMenuController : MonoBehaviour
             ttr.offsetMin = new Vector2(90f, 0f);
             ttr.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI tDesc = UITheme.CreateText("Desc", row.transform, th.desc, 22f, UITheme.TextMuted, FontStyles.Normal);
+            TextMeshProUGUI tDesc = UITheme.CreateText("Desc", row.transform, tr.desc, 22f, UITheme.TextMuted, FontStyles.Normal);
             tDesc.alignment = TextAlignmentOptions.MidlineLeft;
             RectTransform tdr = tDesc.rectTransform;
             tdr.anchorMin = new Vector2(0f, 0.08f);
@@ -1198,9 +1830,9 @@ public class MainMenuController : MonoBehaviour
             tdr.offsetMax = Vector2.zero;
 
             string btnSp = isEquipped ? "btn_emerald_pill" : (unlocked ? "btn_sky_pill" : "btn_gold_ribbon");
-            string btnTxt = isEquipped ? "ĐANG DÙNG" : (unlocked ? "TRANG BỊ" : $"MUA {th.price}");
+            string btnTxt = isEquipped ? "ĐANG DÙNG" : (unlocked ? "TRANG BỊ" : $"MUA {tr.price}");
             Sprite sp = UITheme.LoadProSprite(btnSp) ?? UITheme.FallbackRoundedSprite;
-            GameObject btnObj = UITheme.CreateImageObject("ThemeBtn", row.transform, sp, Color.white, true, !isEquipped);
+            GameObject btnObj = UITheme.CreateImageObject("TrailBtn", row.transform, sp, Color.white, true, !isEquipped);
             RectTransform br = btnObj.GetComponent<RectTransform>();
             br.anchorMin = br.anchorMax = new Vector2(1f, 0.5f);
             br.anchoredPosition = new Vector2(-120f, 0f);
@@ -1208,29 +1840,29 @@ public class MainMenuController : MonoBehaviour
 
             if (!isEquipped)
             {
-                int themeIdx = t;
+                int trailIdx = t;
                 Button b = btnObj.AddComponent<Button>();
                 b.targetGraphic = btnObj.GetComponent<Image>();
                 b.onClick.AddListener(() =>
                 {
-                    if (PlayerProfile.IsThemeUnlocked(themeIdx))
+                    if (PlayerProfile.IsTrailUnlocked(trailIdx))
                     {
-                        PlayerProfile.EquipTheme(themeIdx);
+                        PlayerProfile.EquipTrail(trailIdx);
                         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
-                        ShowMenuToast($"Đã trang bị: {th.name}");
-                        OpenCoinShopModal();
+                        ShowMenuToast($"Đã trang bị vệt kéo: {tr.name}");
+                        OpenCoinShopModal(true);
                     }
-                    else if (PlayerProfile.PurchaseTheme(themeIdx))
+                    else if (PlayerProfile.PurchaseTrail(trailIdx))
                     {
                         if (SoundManager.instance != null) SoundManager.instance.PlayWin();
                         RefreshPlayerInfo();
-                        ShowMenuToast($"Đã mua và trang bị {th.name}!");
-                        OpenCoinShopModal();
+                        ShowMenuToast($"Đã mở khóa vệt kéo {tr.name}!");
+                        OpenCoinShopModal(true);
                     }
                     else
                     {
                         if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
-                        ShowMenuToast($"Cần {th.price} vàng để mở khóa giao diện này!");
+                        ShowMenuToast($"Cần {tr.price} vàng để mở khóa vệt kéo này!");
                     }
                 });
                 UITheme.AttachButtonJuice(btnObj, 0.92f);
@@ -1273,7 +1905,7 @@ public class MainMenuController : MonoBehaviour
             "<b>Nối Chữ Phiêu Lưu</b> tôn trọng quyền riêng tư của bạn.\n\n" +
             "• Trò chơi hoạt động ngoại tuyến (offline) và <b>không thu thập hay bán</b> thông tin cá nhân (tên, email, số điện thoại, vị trí).\n\n" +
             "• Toàn bộ tiến độ màn chơi, vàng, sao, Sổ Tay Từ Vựng và tùy chọn âm thanh/rung chỉ được lưu cục bộ trên máy của bạn.\n\n" +
-            "• Bạn có thể xóa sạch toàn bộ dữ liệu bất kỳ lúc nào tại <b>Cài Đặt → Đặt Lại Toàn Bộ Dữ Liệu</b>.",
+            "• Bạn có thể xóa sạch toàn bộ dữ liệu bất kỳ lúc nào tại <b>Cài Đặt > Đặt Lại Toàn Bộ Dữ Liệu</b>.",
             27f, UITheme.WoodDark, FontStyles.Normal);
         body.alignment = TextAlignmentOptions.TopLeft;
         body.lineSpacing = 8f;
@@ -1297,6 +1929,17 @@ public class MainMenuController : MonoBehaviour
         mr.offsetMax = new Vector2(-48f, 0f);
 
         CreateSettingPillRow(card.transform, "ConfirmExitBtn", "THOÁT NGAY", "btn_coral_pill", new Vector2(0f, -44f), QuitGame);
+    }
+
+    void ToggleMenuPronounce()
+    {
+        bool next = !WordPronouncer.IsEnabled;
+        WordPronouncer.IsEnabled = next;
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+        RefreshAudioButtons();
+        if (next)
+            WordPronouncer.Speak("Hello", true);
+        ShowMenuToast(next ? "Đã bật tự động phát âm từ vựng" : "Đã tắt tự động phát âm (vẫn bấm loa nghe tay được)");
     }
 
     void ToggleMenuHaptics()
@@ -1362,6 +2005,13 @@ public class MainMenuController : MonoBehaviour
                 hapticToggleImg.sprite = MobileHaptics.IsEnabled ? onSp : offSp;
                 hapticToggleImg.color = Color.white;
             }
+        }
+
+        if (pronounceToggleImg != null)
+        {
+            Sprite bookSp = UITheme.LoadProSprite("btn_circle_book");
+            if (bookSp != null) pronounceToggleImg.sprite = bookSp;
+            pronounceToggleImg.color = WordPronouncer.IsEnabled ? Color.white : UITheme.MutedTint;
         }
     }
 
@@ -1602,6 +2252,9 @@ public class MainMenuController : MonoBehaviour
     public void PlayGame()
     {
         Time.timeScale = 1f;
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
+        PlayerPrefs.Save();
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
 
         if (fadeGroup != null)

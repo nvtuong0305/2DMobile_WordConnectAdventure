@@ -24,12 +24,22 @@ public static class PlayerProfile
     public const string KeyWheelFreeUsed = "LuckyWheelFreeUsed";
     public const string KeyWheelAdSpins = "LuckyWheelAdSpins";
     public const string KeyEquippedTheme = "EquippedBoardTheme";
+    public const string KeyQuizDate = "VocabQuizDate";
+    public const string KeyQuizRewardsToday = "VocabQuizRewardsToday";
+    public const string KeyTotalQuizCorrect = "TotalQuizCorrect";
+    public const string KeyIsEndlessRun = "IsEndlessModeRun";
+    public const string KeyBestEndlessStreak = "BestEndlessStreak";
+    public const string KeyTutorialDone = "SwipeTutorialCompleted";
+    public const string KeyStarredVocab = "StarredVocabWords";
+    public const string KeyEquippedTrail = "EquippedSwipeTrail";
 
     public const int TotalGameLevels = 80;
     public const int StarsPerChest = 15;
     public const int ChestCoinReward = 40;
     public const int ChapterBossChestCoins = 60;
     public const int MaxWheelAdSpinsPerDay = 2;
+    public const int MaxDailyQuizRewards = 5;
+    public const int QuizCoinReward = 5;
 
     [Serializable]
     public class VocabEntry
@@ -266,6 +276,68 @@ public static class PlayerProfile
             lines.Add(kv.Key.Replace("|", "") + "|" + kv.Value.Replace("\n", " ").Replace("|", "/"));
         PlayerPrefs.SetString(KeyVocabList, string.Join("\n", lines));
         PlayerPrefs.Save();
+    }
+
+    private static HashSet<string> LoadStarredSet()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string raw = PlayerPrefs.GetString(KeyStarredVocab, "");
+        if (string.IsNullOrEmpty(raw)) return set;
+        foreach (string s in raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string trimmed = s.Trim().ToUpperInvariant();
+            if (!string.IsNullOrEmpty(trimmed)) set.Add(trimmed);
+        }
+        return set;
+    }
+
+    private static void SaveStarredSet(HashSet<string> set)
+    {
+        var list = new List<string>(set);
+        list.Sort(StringComparer.Ordinal);
+        PlayerPrefs.SetString(KeyStarredVocab, string.Join(",", list));
+        PlayerPrefs.Save();
+    }
+
+    public static bool IsVocabStarred(string word)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return false;
+        return LoadStarredSet().Contains(word.Trim().ToUpperInvariant());
+    }
+
+    public static bool ToggleVocabStarred(string word)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return false;
+        string upper = word.Trim().ToUpperInvariant();
+        HashSet<string> set = LoadStarredSet();
+        bool added;
+        if (set.Contains(upper))
+        {
+            set.Remove(upper);
+            added = false;
+        }
+        else
+        {
+            set.Add(upper);
+            added = true;
+        }
+        SaveStarredSet(set);
+        return added;
+    }
+
+    public static int GetStarredVocabCount() => LoadStarredSet().Count;
+
+    public static List<VocabEntry> GetStarredVocabEntries()
+    {
+        HashSet<string> starred = LoadStarredSet();
+        List<VocabEntry> all = GetLearnedVocab();
+        var result = new List<VocabEntry>();
+        foreach (var entry in all)
+        {
+            if (starred.Contains(entry.word))
+                result.Add(entry);
+        }
+        return result;
     }
 
     // ==================== STATS ====================
@@ -615,6 +687,153 @@ public static class PlayerProfile
         return true;
     }
 
+    // ==================== UNLOCKABLE SWIPE TRAILS ====================
+    public struct SwipeTrailInfo
+    {
+        public string name;
+        public string desc;
+        public int price;
+        public bool overrideRibbonColors;
+        public Color startColor;
+        public Color endColor;
+        public Color moteColor;
+        public float moteIntervalPx;
+        public bool fallingPetals;
+        public bool doubleRipple;
+    }
+
+    public static readonly SwipeTrailInfo[] SwipeTrails =
+    {
+        new SwipeTrailInfo
+        {
+            name = "Cổ Điển",
+            desc = "Hòa quyện theo giao diện bảng chữ",
+            price = 0,
+            overrideRibbonColors = false,
+            startColor = new Color(1f, 0.72f, 0.16f, 0.96f),
+            endColor = new Color(1f, 0.48f, 0.14f, 0.96f),
+            moteColor = new Color(1f, 0.92f, 0.65f, 0.78f),
+            moteIntervalPx = 44f,
+            fallingPetals = false,
+            doubleRipple = false
+        },
+        new SwipeTrailInfo
+        {
+            name = "Sao Băng Ngân Hà",
+            desc = "Ánh sao xanh lơ lấp lánh rực rỡ",
+            price = 120,
+            overrideRibbonColors = true,
+            startColor = new Color(0.25f, 0.90f, 1f, 0.98f),
+            endColor = new Color(0.42f, 0.40f, 1f, 0.98f),
+            moteColor = new Color(0.75f, 0.96f, 1f, 0.92f),
+            moteIntervalPx = 28f,
+            fallingPetals = false,
+            doubleRipple = false
+        },
+        new SwipeTrailInfo
+        {
+            name = "Hoa Anh Đào",
+            desc = "Dải hồng dịu dàng kèm cánh hoa rơi",
+            price = 180,
+            overrideRibbonColors = true,
+            startColor = new Color(1f, 0.55f, 0.70f, 0.98f),
+            endColor = new Color(1f, 0.89f, 0.93f, 0.98f),
+            moteColor = new Color(1f, 0.76f, 0.86f, 0.92f),
+            moteIntervalPx = 30f,
+            fallingPetals = true,
+            doubleRipple = false
+        },
+        new SwipeTrailInfo
+        {
+            name = "Lửa Phượng Hoàng",
+            desc = "Vệt lửa vàng đỏ + sóng chạm kép",
+            price = 260,
+            overrideRibbonColors = true,
+            startColor = new Color(1f, 0.77f, 0.18f, 0.98f),
+            endColor = new Color(1f, 0.27f, 0.21f, 0.98f),
+            moteColor = new Color(1f, 0.70f, 0.25f, 0.94f),
+            moteIntervalPx = 26f,
+            fallingPetals = false,
+            doubleRipple = true
+        }
+    };
+
+    public static int GetEquippedTrail() => Mathf.Clamp(PlayerPrefs.GetInt(KeyEquippedTrail, 0), 0, SwipeTrails.Length - 1);
+
+    public static bool IsTrailUnlocked(int idx) => idx == 0 || PlayerPrefs.GetInt($"TrailUnlocked_{idx}", 0) == 1;
+
+    public static void EquipTrail(int idx)
+    {
+        if (idx < 0 || idx >= SwipeTrails.Length || !IsTrailUnlocked(idx)) return;
+        PlayerPrefs.SetInt(KeyEquippedTrail, idx);
+        PlayerPrefs.Save();
+    }
+
+    public static bool PurchaseTrail(int idx)
+    {
+        if (idx < 0 || idx >= SwipeTrails.Length || IsTrailUnlocked(idx)) return false;
+        if (!SpendCoins(SwipeTrails[idx].price)) return false;
+        PlayerPrefs.SetInt($"TrailUnlocked_{idx}", 1);
+        PlayerPrefs.SetInt(KeyEquippedTrail, idx);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    // ==================== VOCABULARY QUIZ ====================
+    private static void SyncQuizDate()
+    {
+        string today = TodayString();
+        if (PlayerPrefs.GetString(KeyQuizDate, "") != today)
+        {
+            PlayerPrefs.SetString(KeyQuizDate, today);
+            PlayerPrefs.SetInt(KeyQuizRewardsToday, 0);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static int GetRemainingQuizRewardsToday()
+    {
+        SyncQuizDate();
+        return Mathf.Max(0, MaxDailyQuizRewards - PlayerPrefs.GetInt(KeyQuizRewardsToday, 0));
+    }
+
+    public static int ClaimVocabQuizReward()
+    {
+        SyncQuizDate();
+        PlayerPrefs.SetInt(KeyTotalQuizCorrect, GetTotalQuizCorrect() + 1);
+        int used = PlayerPrefs.GetInt(KeyQuizRewardsToday, 0);
+        if (used >= MaxDailyQuizRewards)
+        {
+            PlayerPrefs.Save();
+            return 0;
+        }
+        PlayerPrefs.SetInt(KeyQuizRewardsToday, used + 1);
+        AddCoins(QuizCoinReward);
+        return QuizCoinReward;
+    }
+
+    public static int GetTotalQuizCorrect() => PlayerPrefs.GetInt(KeyTotalQuizCorrect, 0);
+
+    // ==================== ENDLESS & TUTORIAL ====================
+    public static int GetBestEndlessStreak() => PlayerPrefs.GetInt(KeyBestEndlessStreak, 0);
+
+    public static void RecordEndlessStreak(int streak)
+    {
+        if (streak > GetBestEndlessStreak())
+        {
+            PlayerPrefs.SetInt(KeyBestEndlessStreak, streak);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static bool IsSwipeTutorialCompleted() => PlayerPrefs.GetInt(KeyTutorialDone, 0) == 1;
+
+    public static void MarkSwipeTutorialCompleted()
+    {
+        PlayerPrefs.SetInt(KeyTutorialDone, 1);
+        PlayerPrefs.Save();
+    }
+
     // ==================== FULL RESET ====================
     public static void ResetAll(int totalLevels = TotalGameLevels)
     {
@@ -629,10 +848,18 @@ public static class PlayerProfile
         PlayerPrefs.SetInt(KeyLoginStreak, 0);
         PlayerPrefs.SetString(KeyDailyChallengeDate, "");
         PlayerPrefs.SetInt(KeyIsDailyRun, 0);
+        PlayerPrefs.SetInt(KeyIsEndlessRun, 0);
+        PlayerPrefs.SetInt(KeyBestEndlessStreak, 0);
+        PlayerPrefs.SetInt(KeyTutorialDone, 0);
         PlayerPrefs.SetString(KeyWheelDate, "");
         PlayerPrefs.SetInt(KeyWheelFreeUsed, 0);
         PlayerPrefs.SetInt(KeyWheelAdSpins, 0);
         PlayerPrefs.SetInt(KeyEquippedTheme, 0);
+        PlayerPrefs.SetInt(KeyEquippedTrail, 0);
+        PlayerPrefs.SetString(KeyStarredVocab, "");
+        PlayerPrefs.SetString(KeyQuizDate, "");
+        PlayerPrefs.SetInt(KeyQuizRewardsToday, 0);
+        PlayerPrefs.SetInt(KeyTotalQuizCorrect, 0);
         PlayerPrefs.DeleteKey("DailyQuestDate");
         PlayerPrefs.DeleteKey("BonusJarProgress");
         PlayerPrefs.DeleteKey("BonusJarCount");
@@ -647,6 +874,8 @@ public static class PlayerProfile
             PlayerPrefs.DeleteKey($"ChapterChestClaimed_{c}");
         for (int t = 1; t < Themes.Length; t++)
             PlayerPrefs.DeleteKey($"ThemeUnlocked_{t}");
+        for (int t = 1; t < SwipeTrails.Length; t++)
+            PlayerPrefs.DeleteKey($"TrailUnlocked_{t}");
         foreach (var q in DailyQuests)
         {
             PlayerPrefs.DeleteKey("DQ_Prog_" + q.id);

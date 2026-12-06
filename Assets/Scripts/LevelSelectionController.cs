@@ -560,7 +560,7 @@ public class LevelSelectionController : MonoBehaviour
             UITheme.AddShadow(titleTxt.gameObject, new Color(0f, 0f, 0f, 0.78f), new Vector2(2f, -2f));
 
             string progText = chapterUnlocked
-                ? $"Màn {chapterStart + 1}-{chapterStart + 10}   •   Đã qua {doneInChapter}/10   •   ★ {starsInChapter}/30"
+                ? $"Màn {chapterStart + 1}-{chapterStart + 10}   •   Đã qua {doneInChapter}/10   •   {starsInChapter}/30 sao"
                 : $"Màn {chapterStart + 1}-{chapterStart + 10}   •   Chưa mở khóa";
             TextMeshProUGUI subTxt = UITheme.CreateText("ChapterSub", gate.transform, progText, 24f, UITheme.GoldSoft);
             RectTransform sRect = subTxt.rectTransform;
@@ -828,8 +828,8 @@ public class LevelSelectionController : MonoBehaviour
             RectTransform cRect = cta.GetComponent<RectTransform>();
             cRect.anchorMin = cRect.anchorMax = new Vector2(0.5f, 0f);
             cRect.pivot = new Vector2(0.5f, 0.5f);
-            cRect.anchoredPosition = new Vector2(0f, 100f + bottomOffset);
-            cRect.sizeDelta = new Vector2(600f, 114f);
+            cRect.anchoredPosition = new Vector2(-132f, 100f + bottomOffset);
+            cRect.sizeDelta = new Vector2(510f, 114f);
             UITheme.AddShadow(cta, new Color(0.03f, 0.16f, 0.08f, 0.54f), new Vector2(0f, -8f));
 
             Button ctaBtn = cta.AddComponent<Button>();
@@ -844,19 +844,37 @@ public class LevelSelectionController : MonoBehaviour
                 GameObject ic = UITheme.CreateImageObject("PlayIcon", cta.transform, playIcon, Color.white, sliced: false, raycastTarget: false);
                 RectTransform ir = ic.GetComponent<RectTransform>();
                 ir.anchorMin = ir.anchorMax = new Vector2(0f, 0.5f);
-                ir.anchoredPosition = new Vector2(66f, 3f);
-                ir.sizeDelta = new Vector2(40f, 40f);
+                ir.anchoredPosition = new Vector2(54f, 3f);
+                ir.sizeDelta = new Vector2(38f, 38f);
                 ic.GetComponent<Image>().preserveAspect = true;
             }
 
-            TextMeshProUGUI ctaTxt = UITheme.CreateText("QuickPlayText", cta.transform, $"CHƠI NGAY  •  MÀN {playIndex + 1}", 34f, Color.white);
+            TextMeshProUGUI ctaTxt = UITheme.CreateText("QuickPlayText", cta.transform, $"CHƠI NGAY  •  MÀN {playIndex + 1}", 31f, Color.white);
             ctaTxt.textWrappingMode = TextWrappingModes.NoWrap;
             RectTransform txtRect = ctaTxt.rectTransform;
             txtRect.anchorMin = Vector2.zero;
             txtRect.anchorMax = Vector2.one;
-            txtRect.offsetMin = new Vector2(78f, 10f);
-            txtRect.offsetMax = new Vector2(-24f, -4f);
+            txtRect.offsetMin = new Vector2(68f, 10f);
+            txtRect.offsetMax = new Vector2(-20f, -4f);
             UITheme.AddShadow(ctaTxt.gameObject, new Color(0.04f, 0.24f, 0.10f, 0.80f), new Vector2(2f, -3f));
+
+            // Nút Chế độ Vô Tận cạnh nút Chơi Ngay
+            Sprite goldSp = UITheme.LoadProSprite("btn_gold_ribbon") ?? UITheme.FallbackRoundedSprite;
+            GameObject endObj = UITheme.CreateImageObject("EndlessModeButton", mainCanvas.transform, goldSp, Color.white, sliced: true, raycastTarget: true);
+            RectTransform eRect = endObj.GetComponent<RectTransform>();
+            eRect.anchorMin = eRect.anchorMax = new Vector2(0.5f, 0f);
+            eRect.pivot = new Vector2(0.5f, 0.5f);
+            eRect.anchoredPosition = new Vector2(276f, 100f + bottomOffset);
+            eRect.sizeDelta = new Vector2(268f, 114f);
+            UITheme.AddShadow(endObj, new Color(0.20f, 0.10f, 0.02f, 0.48f), new Vector2(0f, -8f));
+
+            Button endBtn = endObj.AddComponent<Button>();
+            endBtn.targetGraphic = endObj.GetComponent<Image>();
+            endBtn.onClick.AddListener(LaunchEndlessMode);
+            UITheme.AttachButtonJuice(endObj, 0.93f);
+
+            TextMeshProUGUI endTxt = UITheme.CreateText("EndlessTxt", endObj.transform, "VÔ TẬN", 31f, UITheme.WoodDark);
+            UITheme.Stretch(endTxt.rectTransform, 10f);
         }
     }
 
@@ -868,7 +886,7 @@ public class LevelSelectionController : MonoBehaviour
         int coins = PlayerProfile.GetCoins();
 
         if (headerStatsText != null)
-            headerStatsText.text = $"{completed}/{levelButtons.Length} màn  •  ★ {totalStars}/{maxStars}  •  {coins} vàng";
+            headerStatsText.text = $"{completed}/{levelButtons.Length} màn  •  {totalStars}/{maxStars} sao  •  {coins} vàng";
 
         int availChests = PlayerProfile.GetAvailableStarChests();
         int nextMilestone = (PlayerProfile.GetChestsOpenedCount() + 1) * PlayerProfile.StarsPerChest;
@@ -881,7 +899,7 @@ public class LevelSelectionController : MonoBehaviour
             }
             else
             {
-                chestBadgeText.text = $"★ {totalStars}/{nextMilestone}";
+                chestBadgeText.text = $"{totalStars}/{nextMilestone} sao";
                 chestBadgeText.color = UITheme.GoldSoft;
             }
         }
@@ -923,7 +941,7 @@ public class LevelSelectionController : MonoBehaviour
             int nextGoal = (PlayerProfile.GetChestsOpenedCount() + 1) * PlayerProfile.StarsPerChest;
             int need = Mathf.Max(1, nextGoal - totalStars);
             if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
-            ShowMapToast($"Cần thêm {need} ★ để mở Rương Ngôi Sao (+40 vàng)!", Color.white);
+            ShowMapToast($"Cần thêm {need} sao để mở Rương Ngôi Sao (+40 vàng)!", Color.white);
         }
     }
 
@@ -1118,10 +1136,20 @@ public class LevelSelectionController : MonoBehaviour
         toastRoutine = null;
     }
 
+    public void LaunchEndlessMode()
+    {
+        if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 1);
+        PlayerPrefs.Save();
+        SceneManager.LoadScene("Gameplay");
+    }
+
     public void SelectLevel(int levelIndex)
     {
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
+        PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
         PlayerPrefs.SetInt("SelectedLevel", levelIndex);
         PlayerPrefs.Save();
         SceneManager.LoadScene("Gameplay");

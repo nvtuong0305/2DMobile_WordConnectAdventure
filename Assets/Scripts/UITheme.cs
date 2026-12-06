@@ -31,6 +31,8 @@ public static class UITheme
     static readonly Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
     static TMP_FontAsset cleanFont;
     static Sprite ringSprite;
+    static Sprite starSparkSprite;
+    static Sprite glowOrbSprite;
     static Sprite vignetteSprite;
     static Sprite fallbackRoundedSprite;
     static Sprite fallbackCircleSprite;
@@ -65,6 +67,24 @@ public static class UITheme
         {
             if (ringSprite == null) ringSprite = CreateRingSprite(160, 12f);
             return ringSprite;
+        }
+    }
+
+    public static Sprite StarSparkSprite
+    {
+        get
+        {
+            if (starSparkSprite == null) starSparkSprite = CreateStarSparkSprite(64);
+            return starSparkSprite;
+        }
+    }
+
+    public static Sprite GlowOrbSprite
+    {
+        get
+        {
+            if (glowOrbSprite == null) glowOrbSprite = CreateGlowOrbSprite(96);
+            return glowOrbSprite;
         }
     }
 
@@ -337,6 +357,59 @@ public static class UITheme
         tex.SetPixels32(pixels);
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    static Sprite CreateStarSparkSprite(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Color32[] pixels = new Color32[size * size];
+        float half = (size - 1) * 0.5f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float nx = Mathf.Abs(x - half) / half;
+                float ny = Mathf.Abs(y - half) / half;
+                float r = Mathf.Sqrt(nx * nx + ny * ny);
+                float crossH = Mathf.Exp(-ny * 10.5f) * Mathf.Clamp01(1f - nx);
+                float crossV = Mathf.Exp(-nx * 10.5f) * Mathf.Clamp01(1f - ny);
+                float core = Mathf.Exp(-r * r * 14f);
+                float intensity = Mathf.Clamp01(Mathf.Max(core, (crossH + crossV) * 0.92f) * Mathf.Clamp01(1f - r * 0.95f));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(intensity * 255));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    static Sprite CreateGlowOrbSprite(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Color32[] pixels = new Color32[size * size];
+        float half = (size - 1) * 0.5f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float nx = (x - half) / half;
+                float ny = (y - half) / half;
+                float d = Mathf.Clamp01(Mathf.Sqrt(nx * nx + ny * ny));
+                float alpha = Mathf.Pow(1f - d, 2.2f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 }
 
