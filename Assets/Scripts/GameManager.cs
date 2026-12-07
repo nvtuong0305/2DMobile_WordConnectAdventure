@@ -500,6 +500,7 @@ public class GameManager : MonoBehaviour
         currentCombo = 0;
         if (inputController != null) inputController.SetFeverMode(false);
         if (uiPolish != null) uiPolish.UpdateFeverState(0);
+        ShowToast("Chưa đúng. Thử nối từ khác!", new Color(1f, 0.78f, 0.68f));
     }
 
     public void OnHintUsed()
@@ -739,6 +740,7 @@ public class GameManager : MonoBehaviour
             ShowToast($"Combo x{currentCombo}! +{totalToastBonus} vàng", UITheme.GoldSoft);
         }
 
+        WordPronouncer.Speak(word, forceEvenIfAutoOff: false);
         Debug.Log($"✅ Tìm được: {word} ({foundWords}/{totalWords}) | Combo x{currentCombo}");
 
         if (!IsEndlessMode && !isDailyChallengeRun && currentLevelIndex == 0 && !PlayerProfile.IsSwipeTutorialCompleted())

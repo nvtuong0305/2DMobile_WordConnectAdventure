@@ -196,9 +196,10 @@ public class BoardController : MonoBehaviour
 
     public SwipeOutcome CheckAndRevealWord(string submittedWord, List<Image> selectedImages, List<Vector3> sourceNodeWorldPositions = null)
     {
-        if (currentLevelData == null || currentLevelData.words == null) return SwipeOutcome.Cancel;
+        if (currentLevelData == null || currentLevelData.words == null || string.IsNullOrWhiteSpace(submittedWord))
+            return SwipeOutcome.Cancel;
 
-        string normalized = submittedWord.ToUpper();
+        string normalized = submittedWord.ToUpperInvariant();
 
         if (foundWords.Contains(normalized))
         {
@@ -579,7 +580,8 @@ public class BoardController : MonoBehaviour
             StopCoroutine(wrongShakeRoutine);
             RestoreActiveShake();
         }
-        wrongShakeRoutine = StartCoroutine(WrongShake(selectedImages));
+        if (selectedImages != null && selectedImages.Count > 0)
+            wrongShakeRoutine = StartCoroutine(WrongShake(selectedImages));
     }
 
     void RestoreActiveShake()
