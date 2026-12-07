@@ -97,6 +97,14 @@ public static class CloudSaveBridge
 
     public static bool ImportSaveCode(string rawCode)
     {
+        if (!TryReadSaveCode(rawCode, out SaveSnapshot snapshot)) return false;
+        ApplySnapshot(snapshot);
+        return true;
+    }
+
+    public static bool TryReadSaveCode(string rawCode, out SaveSnapshot snapshot)
+    {
+        snapshot = null;
         if (string.IsNullOrWhiteSpace(rawCode)) return false;
         string trimmed = rawCode.Trim();
         if (!trimmed.StartsWith(CodePrefix, StringComparison.Ordinal))
@@ -107,10 +115,14 @@ public static class CloudSaveBridge
             string b64 = trimmed.Substring(CodePrefix.Length);
             byte[] bytes = Convert.FromBase64String(b64);
             string json = Encoding.UTF8.GetString(bytes);
-            SaveSnapshot snap = JsonUtility.FromJson<SaveSnapshot>(json);
-            if (snap == null || snap.version <= 0) return false;
+            if (!json.TrimStart().StartsWith("{", StringComparison.Ordinal)) return false;
+            var candidate = new SaveSnapshot { version = 0, coins = -1, unlockedLevel = -1 };
+            JsonUtility.FromJsonOverwrite(json, candidate);
+            if (candidate.version != 1 || candidate.coins < 0 ||
+                candidate.unlockedLevel < 0 || candidate.unlockedLevel > PlayerProfile.TotalGameLevels)
+                return false;
 
-            ApplySnapshot(snap);
+            snapshot = candidate;
             return true;
         }
         catch
@@ -122,6 +134,19 @@ public static class CloudSaveBridge
     public static void ApplySnapshot(SaveSnapshot snap)
     {
         if (snap == null) return;
+
+        // Read explicit and legacy stars before changing the unlock level that legacy saves depend on.
+        if (snap.levelStars != null)
+        {
+            foreach (var pair in snap.levelStars)
+            {
+                if (pair != null && pair.levelIndex >= 0 && pair.levelIndex < PlayerProfile.TotalGameLevels &&
+                    pair.stars > PlayerProfile.GetLevelStars(pair.levelIndex))
+                {
+                    PlayerPrefs.SetInt(PlayerProfile.StarKey(pair.levelIndex), Mathf.Clamp(pair.stars, 1, 3));
+                }
+            }
+        }
 
         PlayerPrefs.SetInt(PlayerProfile.KeyCoins, Mathf.Max(0, snap.coins));
         PlayerPrefs.SetInt(PlayerProfile.KeyMaxUnlocked, Mathf.Clamp(snap.unlockedLevel, 0, PlayerProfile.TotalGameLevels));
@@ -156,15 +181,6 @@ public static class CloudSaveBridge
             }
         }
         PlayerProfile.EquipTrail(Mathf.Clamp(snap.equippedTrail, 0, PlayerProfile.SwipeTrails.Length - 1));
-
-        if (snap.levelStars != null)
-        {
-            foreach (var pair in snap.levelStars)
-            {
-                if (pair != null && pair.levelIndex >= 0 && pair.levelIndex < PlayerProfile.TotalGameLevels)
-                    PlayerProfile.SetLevelStars(pair.levelIndex, Mathf.Clamp(pair.stars, 1, 3));
-            }
-        }
 
         PlayerPrefs.Save();
     }

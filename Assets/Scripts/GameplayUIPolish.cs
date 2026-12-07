@@ -265,7 +265,10 @@ public class GameplayUIPolish : MonoBehaviour
             info.pivot = new Vector2(0.5f, 0.5f);
             info.offsetMin = new Vector2(26f, 2f);
             info.offsetMax = new Vector2(-26f, -10f);
-            gameManager.levelInfoText.fontSize = 30f;
+            gameManager.levelInfoText.fontSize = 36f;
+            gameManager.levelInfoText.enableAutoSizing = true;
+            gameManager.levelInfoText.fontSizeMin = 28f;
+            gameManager.levelInfoText.fontSizeMax = 36f;
             gameManager.levelInfoText.lineSpacing = 4f;
             gameManager.levelInfoText.fontStyle = FontStyles.Bold;
             gameManager.levelInfoText.alignment = TextAlignmentOptions.Center;
@@ -1011,6 +1014,7 @@ public class GameplayUIPolish : MonoBehaviour
     public void HideWordMeaningPopup()
     {
         if (wordMeaningPopup == null || !wordMeaningPopup.activeSelf) return;
+        WordPronouncer.Stop();
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         wordMeaningPopup.SetActive(false);
         if (gameManager != null) gameManager.SetBonusPopupOpen(false);

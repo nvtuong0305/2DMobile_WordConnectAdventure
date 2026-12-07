@@ -537,7 +537,7 @@ public class MainMenuController : MonoBehaviour
             statsStarText.text = stars.ToString();
 
         if (playButtonLabel != null)
-            playButtonLabel.text = unlocked > 0 ? $"CHƠI TIẾP (MÀN {currentLevel})" : "BẮT ĐẦU";
+            playButtonLabel.text = unlocked > 0 ? $"BẢN ĐỒ · MÀN {currentLevel}" : "BẮT ĐẦU";
 
         if (footerWorldText != null)
         {
@@ -580,8 +580,8 @@ public class MainMenuController : MonoBehaviour
         GameObject btnObj = UITheme.CreateImageObject(name, parent, sp, Color.white, sliced: false, raycastTarget: true);
         RectTransform rt = btnObj.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(posX, 16f);
-        rt.sizeDelta = new Vector2(98f, 98f);
+        rt.anchoredPosition = new Vector2(posX, 26f);
+        rt.sizeDelta = new Vector2(118f, 118f);
         btnObj.GetComponent<Image>().preserveAspect = true;
         UITheme.AddShadow(btnObj, new Color(0.08f, 0.04f, 0.02f, 0.45f), new Vector2(0f, -6f));
 
@@ -591,15 +591,18 @@ public class MainMenuController : MonoBehaviour
         UITheme.AttachButtonJuice(btnObj, 0.90f);
 
         Sprite pillSp = UITheme.LoadProSprite("panel_glass_header") ?? UITheme.FallbackRoundedSprite;
-        GameObject pill = UITheme.CreateImageObject("LabelPill", btnObj.transform, pillSp, Color.white, sliced: true, raycastTarget: false);
+        GameObject pill = UITheme.CreateImageObject("LabelPill", btnObj.transform, pillSp, Color.white, sliced: true, raycastTarget: true);
         RectTransform pr = pill.GetComponent<RectTransform>();
         pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 0f);
         pr.pivot = new Vector2(0.5f, 1f);
         pr.anchoredPosition = new Vector2(0f, -6f);
-        pr.sizeDelta = new Vector2(142f, 34f);
+        pr.sizeDelta = new Vector2(166f, 38f);
 
-        TextMeshProUGUI lbl = UITheme.CreateText("Caption", pill.transform, caption, 20f, Color.white);
+        TextMeshProUGUI lbl = UITheme.CreateText("Caption", pill.transform, caption, 27f, Color.white);
         lbl.textWrappingMode = TextWrappingModes.NoWrap;
+        lbl.enableAutoSizing = true;
+        lbl.fontSizeMin = 22f;
+        lbl.fontSizeMax = 27f;
         UITheme.Stretch(lbl.rectTransform, 4f);
 
         GameObject dot = UITheme.CreateImageObject("NotifDot", btnObj.transform, UITheme.FallbackCircleSprite, new Color(0.96f, 0.24f, 0.22f, 1f), sliced: false, raycastTarget: false);
@@ -1269,7 +1272,7 @@ public class MainMenuController : MonoBehaviour
         CreateHubModalShell("SAO LƯU TIẾN ĐỘ", 740f, out card);
 
         TextMeshProUGUI desc = UITheme.CreateText("BackupDesc", card.transform,
-            "Sao chép mã sao lưu để giữ an toàn toàn bộ màn chơi, vàng, sao, giao diện và sổ tay từ vựng khi đổi thiết bị.\n\nĐể khôi phục, sao chép mã sao lưu cũ rồi nhấn Khôi Phục.",
+            "Mã sao lưu giữ màn đã mở, vàng, sao, giao diện và sổ từ vựng khi đổi thiết bị. Màn chơi dở và lượt thưởng theo ngày không có trong mã.\n\nĐể khôi phục, sao chép mã cũ rồi bấm nút bên dưới.",
             26f, UITheme.WoodDark, FontStyles.Normal);
         desc.lineSpacing = 8f;
         RectTransform dr = desc.rectTransform;
@@ -1285,20 +1288,33 @@ public class MainMenuController : MonoBehaviour
             ShowMenuToast("Đã sao chép mã sao lưu vào bộ nhớ tạm!");
         });
 
-        CreateSettingPillRow(card.transform, "RestoreBackupBtn", "KHÔI PHỤC TỪ BỘ NHỚ TẠM", "btn_gold_ribbon", new Vector2(0f, -168f), () =>
+        CreateSettingPillRow(card.transform, "RestoreBackupBtn", "KHÔI PHỤC TỪ BỘ NHỚ TẠM", "btn_gold_ribbon",
+            new Vector2(0f, -168f), ConfirmBackupRestore, darkText: true);
+    }
+
+    void ConfirmBackupRestore()
+    {
+        string code = GUIUtility.systemCopyBuffer;
+        if (!CloudSaveBridge.TryReadSaveCode(code, out CloudSaveBridge.SaveSnapshot snapshot))
         {
-            if (CloudSaveBridge.RestoreFromClipboard())
-            {
-                if (SoundManager.instance != null) SoundManager.instance.PlayWin();
-                RefreshPlayerInfo();
-                ShowMenuToast("Khôi phục dữ liệu thành công!");
-                OpenPlayerProfileModal();
-            }
-            else
-            {
-                if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
-                ShowMenuToast("Không tìm thấy mã sao lưu hợp lệ trong bộ nhớ tạm!");
-            }
+            if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
+            ShowMenuToast("Không tìm thấy mã sao lưu hợp lệ trong bộ nhớ tạm!");
+            return;
+        }
+
+        CreateHubModalShell("XÁC NHẬN KHÔI PHỤC", 540f, out GameObject card);
+        TextMeshProUGUI message = UITheme.CreateText("RestoreSummary", card.transform,
+            $"Mã sao lưu: {snapshot.unlockedLevel}/{PlayerProfile.TotalGameLevels} màn đã qua · {snapshot.coins} vàng.\nSố vàng và mốc màn đã mở sẽ lấy từ mã sao lưu.",
+            31f, UITheme.WoodDark, FontStyles.Normal);
+        message.rectTransform.sizeDelta = new Vector2(710f, 160f);
+        message.rectTransform.anchoredPosition = new Vector2(0f, 55f);
+        CreateSettingPillRow(card.transform, "ConfirmRestoreBtn", "KHÔI PHỤC", "btn_gold_ribbon", new Vector2(0f, -82f), () =>
+        {
+            CloudSaveBridge.ApplySnapshot(snapshot);
+            if (SoundManager.instance != null) SoundManager.instance.PlayWin();
+            RefreshPlayerInfo();
+            OpenPlayerProfileModal();
+            ShowMenuToast("Đã khôi phục từ mã sao lưu.");
         }, darkText: true);
     }
 
@@ -1652,13 +1668,8 @@ public class MainMenuController : MonoBehaviour
 
         // Các hàng tùy chọn chuẩn game phát hành CH Play
         CreateSettingPillRow(card.transform, "RowHowTo", "HƯỚNG DẪN CHƠI", "btn_sky_pill", new Vector2(0f, 20f), OpenHowToPlayModal);
-        CreateSettingPillRow(card.transform, "RowRate", "ĐÁNH GIÁ 5 SAO TRÊN CH PLAY", "btn_gold_ribbon", new Vector2(0f, -80f), () =>
-        {
-            if (SoundManager.instance != null) SoundManager.instance.PlayButton();
-            Application.OpenURL("market://details?id=" + Application.identifier);
-        }, darkText: true);
-        CreateSettingPillRow(card.transform, "RowPrivacy", "CHÍNH SÁCH QUYỀN RIÊNG TƯ", "btn_emerald_pill", new Vector2(0f, -180f), OpenPrivacyPolicyModal);
-        CreateSettingPillRow(card.transform, "RowReset", "ĐẶT LẠI TOÀN BỘ DỮ LIỆU", "btn_coral_pill", new Vector2(0f, -280f), () =>
+        CreateSettingPillRow(card.transform, "RowPrivacy", "CHÍNH SÁCH QUYỀN RIÊNG TƯ", "btn_emerald_pill", new Vector2(0f, -80f), OpenPrivacyPolicyModal);
+        CreateSettingPillRow(card.transform, "RowReset", "ĐẶT LẠI TOÀN BỘ DỮ LIỆU", "btn_coral_pill", new Vector2(0f, -180f), () =>
         {
             CloseActiveHubModal();
             ShowResetPopup();
