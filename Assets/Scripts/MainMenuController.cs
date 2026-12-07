@@ -30,6 +30,7 @@ public class MainMenuController : MonoBehaviour
     private readonly List<RectTransform> logoTileRects = new List<RectTransform>();
     private readonly List<Vector2> logoTileBasePos = new List<Vector2>();
     private GameObject activeHubModal;
+    private bool changingScene;
     private bool isSpinningWheel;
     private RectTransform statsCoinIconRect;
 
@@ -614,6 +615,8 @@ public class MainMenuController : MonoBehaviour
     {
         if (activeHubModal != null)
         {
+            WordPronouncer.Stop();
+            activeHubModal.SetActive(false);
             Destroy(activeHubModal);
             activeHubModal = null;
         }
@@ -761,7 +764,7 @@ public class MainMenuController : MonoBehaviour
         dtr.offsetMin = Vector2.zero; dtr.offsetMax = Vector2.zero;
 
         TextMeshProUGUI dDesc = UITheme.CreateText("DailyDesc", dailyCard.transform,
-            dailyDone ? "Bạn đã hoàn thành thử thách hôm nay (vẫn có thể luyện lại)" : "Hoàn thành màn chơi đặc biệt hôm nay để nhận +35 vàng!",
+            dailyDone ? "Hôm nay đã nhận thưởng. Bạn vẫn có thể luyện lại." : "Nhận thêm 35 vàng khi thắng lần đầu hôm nay.",
             23f, UITheme.TextMuted, FontStyles.Normal);
         RectTransform ddr = dDesc.rectTransform;
         ddr.anchorMin = new Vector2(0f, 0.44f); ddr.anchorMax = new Vector2(1f, 0.70f);
@@ -794,30 +797,24 @@ public class MainMenuController : MonoBehaviour
 
     void LaunchDailyChallenge()
     {
+        if (changingScene) return;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
-        int dailyIdx = PlayerProfile.GetDailyChallengeLevelIndex(PlayerProfile.TotalGameLevels);
-        PlayerPrefs.SetInt("SelectedLevel", dailyIdx);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 1);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
         PlayerPrefs.Save();
 
-        if (fadeGroup != null)
-            StartCoroutine(FadeAndLoadScene("Gameplay"));
-        else
-            SceneManager.LoadScene("Gameplay");
+        ChangeScene("Gameplay");
     }
 
     void LaunchEndlessMode()
     {
+        if (changingScene) return;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 1);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
         PlayerPrefs.Save();
 
-        if (fadeGroup != null)
-            StartCoroutine(FadeAndLoadScene("Gameplay"));
-        else
-            SceneManager.LoadScene("Gameplay");
+        ChangeScene("Gameplay");
     }
 
     RectTransform CreateModalScrollArea(Transform card, float topY, float bottomY, out GameObject contentObj)
@@ -1104,6 +1101,7 @@ public class MainMenuController : MonoBehaviour
 
         WordPronouncer.Speak(correctEntry.word, forceEvenIfAutoOff: false);
 
+        GameObject quizModal = activeHubModal;
         bool answered = false;
         var optionImages = new Image[options.Count];
         var optionButtons = new Button[options.Count];
@@ -1160,7 +1158,7 @@ public class MainMenuController : MonoBehaviour
                         ShowMenuToast($"Chính xác! Chuỗi đúng {vocabQuizStreak}");
                     }
                     RefreshPlayerInfo();
-                    StartCoroutine(NextQuizQuestionAfterDelay(0.85f));
+                    StartCoroutine(NextQuizQuestionAfterDelay(quizModal, 0.85f));
                 }
                 else
                 {
@@ -1173,16 +1171,16 @@ public class MainMenuController : MonoBehaviour
                     }
                     if (SoundManager.instance != null) SoundManager.instance.PlayWrong();
                     ShowMenuToast($"Đáp án đúng: {correctEntry.meaning}");
-                    StartCoroutine(NextQuizQuestionAfterDelay(1.15f));
+                    StartCoroutine(NextQuizQuestionAfterDelay(quizModal, 1.15f));
                 }
             });
         }
     }
 
-    IEnumerator NextQuizQuestionAfterDelay(float delay)
+    IEnumerator NextQuizQuestionAfterDelay(GameObject quizModal, float delay)
     {
         yield return new WaitForSecondsRealtime(delay);
-        if (activeHubModal != null)
+        if (quizModal != null && activeHubModal == quizModal)
             OpenVocabModal(true);
     }
 
@@ -1342,6 +1340,19 @@ public class MainMenuController : MonoBehaviour
         wheelObj.GetComponent<Image>().preserveAspect = true;
         UITheme.AddShadow(wheelObj, new Color(0f, 0f, 0f, 0.36f), new Vector2(0f, -10f));
 
+        float sectorAngle = 360f / PlayerProfile.WheelRewards.Length;
+        for (int i = 0; i < PlayerProfile.WheelRewards.Length; i++)
+        {
+            float angle = (i + 0.5f) * sectorAngle;
+            float radians = angle * Mathf.Deg2Rad;
+            TextMeshProUGUI label = UITheme.CreateText("WheelPrize", wr, PlayerProfile.WheelRewards[i].ToString(), 40f, UITheme.WoodDark);
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * 150f;
+            rect.sizeDelta = new Vector2(100f, 58f);
+            rect.localEulerAngles = new Vector3(0f, 0f, -angle);
+        }
+
         Sprite ptrSp = UITheme.LoadProSprite("icon_pointer");
         if (ptrSp != null)
         {
@@ -1383,30 +1394,38 @@ public class MainMenuController : MonoBehaviour
             if (isSpinningWheel) return;
             if (PlayerProfile.HasFreeSpinToday())
             {
-                PlayerProfile.ConsumeFreeSpin();
-                StartCoroutine(SpinWheelRoutine(wr, spinBtn, sTxt, prizeDesc));
+                BeginWheelSpin(true, wr, spinBtn, sTxt, prizeDesc);
             }
             else if (PlayerProfile.RemainingAdSpinsToday() > 0)
             {
                 AdRewardService.ShowRewardedAd(this, "lucky_wheel", () =>
                 {
-                    PlayerProfile.ConsumeAdSpin();
-                    StartCoroutine(SpinWheelRoutine(wr, spinBtn, sTxt, prizeDesc));
+                    if (this != null) BeginWheelSpin(false, wr, spinBtn, sTxt, prizeDesc);
                 });
             }
         });
         UITheme.AttachButtonJuice(spinObj, 0.93f);
     }
 
-    IEnumerator SpinWheelRoutine(RectTransform wheelRt, Button spinBtn, TextMeshProUGUI spinTxt, TextMeshProUGUI prizeDesc)
+    void BeginWheelSpin(bool free, RectTransform wheelRt, Button spinBtn, TextMeshProUGUI spinTxt, TextMeshProUGUI prizeDesc)
+    {
+        if (isSpinningWheel) return;
+        int targetIndex = Random.Range(0, PlayerProfile.WheelRewards.Length);
+        int gold = PlayerProfile.WheelRewards[targetIndex];
+        if (!PlayerProfile.ClaimWheelSpin(free, gold)) return;
+        StartCoroutine(SpinWheelRoutine(targetIndex, gold, wheelRt, spinBtn, spinTxt, prizeDesc));
+    }
+
+    IEnumerator SpinWheelRoutine(int targetIndex, int gold, RectTransform wheelRt, Button spinBtn, TextMeshProUGUI spinTxt, TextMeshProUGUI prizeDesc)
     {
         isSpinningWheel = true;
         if (spinBtn != null) spinBtn.interactable = false;
         if (spinTxt != null) spinTxt.text = "ĐANG QUAY...";
 
-        int targetIdx = Random.Range(0, PlayerProfile.WheelRewards.Length);
         float startZ = wheelRt != null ? wheelRt.localEulerAngles.z : 0f;
-        float targetAngle = 360f * 5f + targetIdx * 45f + 22.5f;
+        float sectorAngle = 360f / PlayerProfile.WheelRewards.Length;
+        float destination = (targetIndex + 0.5f) * sectorAngle;
+        float targetAngle = 360f * 5f + Mathf.Repeat(destination - startZ, 360f);
         float elapsed = 0f;
         const float duration = 3.2f;
         int prevStep = Mathf.FloorToInt(startZ / 45f);
@@ -1432,8 +1451,6 @@ public class MainMenuController : MonoBehaviour
         if (wheelRt != null)
             wheelRt.localEulerAngles = new Vector3(0f, 0f, startZ + targetAngle);
 
-        int gold = PlayerProfile.WheelRewards[targetIdx];
-        PlayerProfile.AddCoins(gold);
         if (SoundManager.instance != null) SoundManager.instance.PlayWin();
         if (wheelRt != null) GameVFX.SpawnCoinBurst(this, wheelRt.position, statsCoinIconRect, 8);
         if (gold >= 60 && mainCanvas != null)
@@ -2321,10 +2338,6 @@ public class MainMenuController : MonoBehaviour
     public void ConfirmResetData()
     {
         PlayerProfile.ResetAll(PlayerProfile.TotalGameLevels);
-        PlayerPrefs.DeleteKey("Coins");
-        PlayerPrefs.DeleteKey("UnlockedLevel");
-        PlayerPrefs.DeleteKey("SelectedLevel");
-        PlayerPrefs.Save();
 
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         Debug.Log("🗑 Đã xóa toàn bộ dữ liệu thành công!");
@@ -2356,16 +2369,14 @@ public class MainMenuController : MonoBehaviour
 
     public void PlayGame()
     {
+        if (changingScene) return;
         Time.timeScale = 1f;
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
         PlayerPrefs.Save();
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
 
-        if (fadeGroup != null)
-            StartCoroutine(FadeAndLoadScene("LevelSelection"));
-        else
-            SceneManager.LoadScene("LevelSelection");
+        ChangeScene("LevelSelection");
     }
 
     public void QuitGame()
@@ -2378,6 +2389,16 @@ public class MainMenuController : MonoBehaviour
 #endif
     }
 
+    void ChangeScene(string sceneName)
+    {
+        changingScene = true;
+        WordPronouncer.Stop();
+        if (fadeGroup != null)
+            StartCoroutine(FadeAndLoadScene(sceneName));
+        else
+            SceneManager.LoadScene(sceneName);
+    }
+
     IEnumerator FadeAndLoadScene(string sceneName)
     {
         fadeGroup.transform.SetAsLastSibling();
@@ -2386,7 +2407,7 @@ public class MainMenuController : MonoBehaviour
         float elapsedTime = 0f;
         while (elapsedTime < fadeDuration)
         {
-            elapsedTime += Time.deltaTime;
+            elapsedTime += Time.unscaledDeltaTime;
             fadeGroup.alpha = Mathf.Clamp01(elapsedTime / fadeDuration);
             yield return null;
         }

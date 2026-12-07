@@ -69,6 +69,7 @@ public class GameManager : MonoBehaviour
     private bool levelFinished;
     private bool isTimeUp;
     private bool isDailyChallengeRun;
+    private string dailyRunDate;
     private float remainingTime;
     private float totalTimeLimit;
     private float lastProgressTime;
@@ -138,7 +139,22 @@ public class GameManager : MonoBehaviour
         IsEndlessMode = PlayerPrefs.GetInt(PlayerProfile.KeyIsEndlessRun, 0) == 1;
         endlessStreak = 0;
         recentEndlessIndices.Clear();
-        currentLevelIndex = IsEndlessMode ? PickNextEndlessLevelIndex() : PlayerPrefs.GetInt("SelectedLevel", 0);
+        isDailyChallengeRun = !IsEndlessMode && PlayerPrefs.GetInt(PlayerProfile.KeyIsDailyRun, 0) == 1;
+        if (isDailyChallengeRun)
+        {
+            dailyRunDate = PlayerProfile.TodayString();
+            currentLevelIndex = PlayerProfile.GetDailyChallengeLevelIndex(allLevels.Count);
+        }
+        else if (IsEndlessMode)
+        {
+            currentLevelIndex = PickNextEndlessLevelIndex();
+        }
+        else
+        {
+            int unlockedLevel = PlayerPrefs.GetInt(PlayerProfile.KeyMaxUnlocked, 0);
+            currentLevelIndex = Mathf.Clamp(PlayerPrefs.GetInt(PlayerProfile.KeyCurrentLevel, 0), 0,
+                Mathf.Clamp(unlockedLevel, 0, allLevels.Count - 1));
+        }
         currentCoins = PlayerPrefs.GetInt("Coins", 100);
         displayedCoins = currentCoins;
         UpdateCoinUI(animate: false);
@@ -193,6 +209,8 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        WordPronouncer.Stop();
+
         // Đồng bộ nền màn chơi 100% theo 8 chương bản đồ
         int worldIndex = Mathf.Clamp(index / 10, 0, 7);
         if (gameplayBackground != null)
@@ -231,7 +249,6 @@ public class GameManager : MonoBehaviour
         if (uiPolish != null) uiPolish.ResetWordFeedback();
         lastClearReward = 0;
         hasDoubledWinReward = false;
-        isDailyChallengeRun = PlayerPrefs.GetInt(PlayerProfile.KeyIsDailyRun, 0) == 1;
         Time.timeScale = 1f;
         if (inputController != null)
         {
@@ -286,7 +303,7 @@ public class GameManager : MonoBehaviour
             uiPolish.HideTimeUpPopup();
         }
 
-        bool showGuidedSwipe = !IsEndlessMode && index == 0 && foundWords == 0 && !PlayerProfile.IsSwipeTutorialCompleted();
+        bool showGuidedSwipe = !IsEndlessMode && !isDailyChallengeRun && index == 0 && foundWords == 0 && !PlayerProfile.IsSwipeTutorialCompleted();
         if (hintTutorialObj != null)
             hintTutorialObj.SetActive(false);
 
@@ -300,9 +317,17 @@ public class GameManager : MonoBehaviour
         Debug.Log($"▶ Bắt đầu màn {index + 1} — cần tìm {totalWords} từ (đã khôi phục {foundWords})");
     }
 
+    string ProgressKey(string section, int levelIndex)
+    {
+        return isDailyChallengeRun ? $"DailyLevelProg_{section}" : $"LevelProg_{section}_{levelIndex}";
+    }
+
     void RestoreSavedLevelProgress(int levelIndex)
     {
-        string mainRaw = PlayerPrefs.GetString($"LevelProg_Main_{levelIndex}", "");
+        if (isDailyChallengeRun && PlayerPrefs.GetString(PlayerProfile.KeyDailyProgressDate, "") != dailyRunDate)
+            return;
+
+        string mainRaw = PlayerPrefs.GetString(ProgressKey("Main", levelIndex), "");
         if (!string.IsNullOrEmpty(mainRaw) && boardController != null)
         {
             string[] savedMain = mainRaw.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
@@ -323,11 +348,11 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        hintsUsedThisLevel = Mathf.Max(0, PlayerPrefs.GetInt($"LevelProg_HintCount_{levelIndex}", 0));
+        hintsUsedThisLevel = Mathf.Max(0, PlayerPrefs.GetInt(ProgressKey("HintCount", levelIndex), 0));
         if (boardController != null)
-            boardController.RestoreHintCells(PlayerPrefs.GetString($"LevelProg_HintCells_{levelIndex}", ""));
+            boardController.RestoreHintCells(PlayerPrefs.GetString(ProgressKey("HintCells", levelIndex), ""));
 
-        string bonusRaw = PlayerPrefs.GetString($"LevelProg_Bonus_{levelIndex}", "");
+        string bonusRaw = PlayerPrefs.GetString(ProgressKey("Bonus", levelIndex), "");
         if (!string.IsNullOrEmpty(bonusRaw))
         {
             string[] savedBonus = bonusRaw.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
@@ -342,20 +367,25 @@ public class GameManager : MonoBehaviour
     void SaveLevelProgress()
     {
         if (IsEndlessMode) return;
-        PlayerPrefs.SetInt($"LevelProg_HintCount_{currentLevelIndex}", hintsUsedThisLevel);
+        if (isDailyChallengeRun)
+            PlayerPrefs.SetString(PlayerProfile.KeyDailyProgressDate, dailyRunDate);
+        PlayerPrefs.SetInt(ProgressKey("HintCount", currentLevelIndex), hintsUsedThisLevel);
         if (boardController != null)
-            PlayerPrefs.SetString($"LevelProg_HintCells_{currentLevelIndex}", boardController.SerializeHintCells());
-        PlayerPrefs.SetString($"LevelProg_Main_{currentLevelIndex}", string.Join(",", foundMainWordList));
-        PlayerPrefs.SetString($"LevelProg_Bonus_{currentLevelIndex}", string.Join(",", foundBonusWords));
+            PlayerPrefs.SetString(ProgressKey("HintCells", currentLevelIndex), boardController.SerializeHintCells());
+        PlayerPrefs.SetString(ProgressKey("Main", currentLevelIndex), string.Join(",", foundMainWordList));
+        PlayerPrefs.SetString(ProgressKey("Bonus", currentLevelIndex), string.Join(",", foundBonusWords));
         PlayerPrefs.Save();
     }
 
     void ClearSavedLevelProgress(int levelIndex)
     {
-        PlayerPrefs.DeleteKey($"LevelProg_HintCount_{levelIndex}");
-        PlayerPrefs.DeleteKey($"LevelProg_HintCells_{levelIndex}");
-        PlayerPrefs.DeleteKey($"LevelProg_Main_{levelIndex}");
-        PlayerPrefs.DeleteKey($"LevelProg_Bonus_{levelIndex}");
+        if (IsEndlessMode) return;
+        if (isDailyChallengeRun)
+            PlayerPrefs.DeleteKey(PlayerProfile.KeyDailyProgressDate);
+        PlayerPrefs.DeleteKey(ProgressKey("HintCount", levelIndex));
+        PlayerPrefs.DeleteKey(ProgressKey("HintCells", levelIndex));
+        PlayerPrefs.DeleteKey(ProgressKey("Main", levelIndex));
+        PlayerPrefs.DeleteKey(ProgressKey("Bonus", levelIndex));
         PlayerPrefs.Save();
     }
 
@@ -525,6 +555,7 @@ public class GameManager : MonoBehaviour
 
     public void ExtendTimedModeCoins()
     {
+        if (!isTimeUp || levelFinished) return;
         if (!SpendCoins(30))
         {
             ShowToast("Không đủ 30 vàng!", new Color(1f, 0.45f, 0.35f));
@@ -551,6 +582,7 @@ public class GameManager : MonoBehaviour
 
     public void ExtendTimedModeFreeAd()
     {
+        if (!isTimeUp || levelFinished) return;
         if (!AdRewardService.CanWatchRewardedAd())
         {
             ShowToast("Đã hết lượt xem quảng cáo hôm nay!", new Color(1f, 0.45f, 0.35f));
@@ -558,6 +590,7 @@ public class GameManager : MonoBehaviour
         }
         AdRewardService.ShowRewardedAd(this, "time_extend", () =>
         {
+            if (this == null || !isTimeUp || levelFinished) return;
             remainingTime += 30f;
             totalTimeLimit = Mathf.Max(totalTimeLimit, remainingTime);
             isTimeUp = false;
@@ -621,18 +654,13 @@ public class GameManager : MonoBehaviour
             AddCoins(bonus);
             if (SoundManager.instance != null) SoundManager.instance.PlayWin();
             if (uiPolish != null) uiPolish.MarkDoubleRewardClaimed(bonus);
-            if (winText != null)
-            {
-                bool isLastLevel = currentLevelIndex >= allLevels.Count - 1;
-                string prefix = isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n";
-                winText.text = $"{prefix}<color=#C67C00>+{lastClearReward * 2} vàng (x2!)</color>";
-            }
             ShowToast($"Nhân đôi phần thưởng! +{bonus} vàng", UITheme.GoldSoft);
         });
     }
 
     public void ReplayCurrentLevel()
     {
+        if (!levelFinished && !isTimeUp) return;
         ClearSavedLevelProgress(currentLevelIndex);
         LoadLevel(currentLevelIndex);
     }
@@ -713,7 +741,7 @@ public class GameManager : MonoBehaviour
 
         Debug.Log($"✅ Tìm được: {word} ({foundWords}/{totalWords}) | Combo x{currentCombo}");
 
-        if (!PlayerProfile.IsSwipeTutorialCompleted())
+        if (!IsEndlessMode && !isDailyChallengeRun && currentLevelIndex == 0 && !PlayerProfile.IsSwipeTutorialCompleted())
         {
             PlayerProfile.MarkSwipeTutorialCompleted();
             if (inputController != null) inputController.StopSwipeTutorial();
@@ -768,7 +796,7 @@ public class GameManager : MonoBehaviour
                 starByTime = ratio >= 0.35f ? 3 : (ratio >= 0.12f ? 2 : 1);
             }
             LastEarnedStars = Mathf.Min(starByHints, starByTime);
-            if (!IsEndlessMode)
+            if (!IsEndlessMode && !isDailyChallengeRun)
                 PlayerProfile.SetLevelStars(currentLevelIndex, LastEarnedStars);
             if (lv != null) PlayerProfile.RecordVocabWords(lv.words);
 
@@ -796,19 +824,18 @@ public class GameManager : MonoBehaviour
 
                 if (isDailyChallengeRun)
                 {
-                    if (!PlayerProfile.IsDailyChallengeCompletedToday())
+                    if (dailyRunDate == PlayerProfile.TodayString() && !PlayerProfile.IsDailyChallengeCompletedToday())
                     {
                         dailyBonus = 35;
                         PlayerProfile.MarkDailyChallengeCompleted();
                         completedDailyNow = true;
                     }
-                    isDailyChallengeRun = false;
                     PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
                 }
             }
 
             int unlockedLevel = PlayerPrefs.GetInt(PlayerProfile.KeyMaxUnlocked, 0);
-            bool newlyUnlocked = !IsEndlessMode && currentLevelIndex == unlockedLevel;
+            bool newlyUnlocked = !IsEndlessMode && !isDailyChallengeRun && currentLevelIndex == unlockedLevel;
             if (newlyUnlocked)
                 PlayerPrefs.SetInt(PlayerProfile.KeyMaxUnlocked, currentLevelIndex + 1);
             lastClearReward = clearReward + dailyBonus;
@@ -818,7 +845,7 @@ public class GameManager : MonoBehaviour
                 ClearSavedLevelProgress(currentLevelIndex);
             if (SoundManager.instance != null) SoundManager.instance.PlayWin();
 
-            bool isLastLevel = !IsEndlessMode && currentLevelIndex >= allLevels.Count - 1;
+            bool isLastLevel = !IsEndlessMode && !isDailyChallengeRun && currentLevelIndex >= allLevels.Count - 1;
             int totalExtraCoins = comboBonusCoins + goldenTilesBonusCoins + dailyBonus;
 
             if (uiPolish != null)
@@ -842,7 +869,7 @@ public class GameManager : MonoBehaviour
                         ? $"VÔ TẬN • MỐC #{endlessStreak} (+25 MỐC)!\n"
                         : $"VÔ TẬN • VƯỢT MÀN #{endlessStreak}!\n";
                 else
-                    prefix = completedDailyNow ? "HOÀN THÀNH THỬ THÁCH NGÀY!\n" : (isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n");
+                    prefix = isDailyChallengeRun ? "HOÀN THÀNH THỬ THÁCH NGÀY!\n" : (isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n");
                 string unlockedMessage = newlyUnlocked && !isLastLevel
                     ? $"\nĐã mở khóa Màn {currentLevelIndex + 2}" : "";
                 winText.text = $"{prefix}<color=#C67C00>+{lastClearReward} vàng</color>{unlockedMessage}";
@@ -852,7 +879,8 @@ public class GameManager : MonoBehaviour
             {
                 TextMeshProUGUI buttonText = nextLevelButton.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (buttonText != null)
-                    buttonText.text = IsEndlessMode ? "MÀN VÔ TẬN TIẾP" : (isLastLevel ? "VỀ BẢN ĐỒ" : "MÀN TIẾP THEO");
+                    buttonText.text = IsEndlessMode ? "MÀN VÔ TẬN TIẾP"
+                        : isDailyChallengeRun ? "VỀ MENU" : isLastLevel ? "VỀ BẢN ĐỒ" : "MÀN TIẾP THEO";
             }
 
         }
@@ -917,6 +945,12 @@ public class GameManager : MonoBehaviour
     void LoadNextLevel()
     {
         if (!levelFinished) return;
+        if (isDailyChallengeRun)
+        {
+            GoHome();
+            return;
+        }
+
         if (IsEndlessMode)
         {
             currentLevelIndex = PickNextEndlessLevelIndex();
@@ -964,6 +998,7 @@ public class GameManager : MonoBehaviour
 
     public void GoHome()
     {
+        WordPronouncer.Stop();
         Time.timeScale = 1f;
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
@@ -974,6 +1009,7 @@ public class GameManager : MonoBehaviour
 
     public void GoToLevelSelection()
     {
+        WordPronouncer.Stop();
         Time.timeScale = 1f;
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);

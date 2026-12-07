@@ -21,7 +21,8 @@ public static class AdRewardService
     /// </summary>
     public static Action<string, Action, Action> ExternalRewardedAdHandler;
 
-    private static bool isShowingPreview;
+    private static MonoBehaviour previewHost;
+    private static bool isWaitingForProvider;
 
     public static bool IsAvailable
     {
@@ -51,7 +52,7 @@ public static class AdRewardService
 
     public static bool CanWatchRewardedAd()
     {
-        return IsAvailable && !isShowingPreview && RemainingDailyAds() > 0;
+        return IsAvailable && previewHost == null && !isWaitingForProvider && RemainingDailyAds() > 0;
     }
 
     public static void ShowRewardedAd(MonoBehaviour host, string placement, Action onRewarded, Action onClosedOrFailed = null)
@@ -64,26 +65,33 @@ public static class AdRewardService
 
         if (ExternalRewardedAdHandler != null)
         {
-            ExternalRewardedAdHandler.Invoke(
-                placement,
-                () =>
-                {
-                    RecordAdWatched();
-                    onRewarded?.Invoke();
-                },
-                () => onClosedOrFailed?.Invoke()
-            );
+            bool resolved = false;
+            isWaitingForProvider = true;
+            ExternalRewardedAdHandler.Invoke(placement, () =>
+            {
+                if (resolved) return;
+                resolved = true;
+                isWaitingForProvider = false;
+                RecordAdWatched();
+                if (host != null) onRewarded?.Invoke();
+            }, () =>
+            {
+                if (resolved) return;
+                resolved = true;
+                isWaitingForProvider = false;
+                if (host != null) onClosedOrFailed?.Invoke();
+            });
             return;
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (host == null || !host.gameObject.activeInHierarchy || isShowingPreview)
+        if (host == null || !host.gameObject.activeInHierarchy)
         {
             onClosedOrFailed?.Invoke();
             return;
         }
 
-        host.StartCoroutine(SimulatedRewardRoutine(host, onRewarded, onClosedOrFailed));
+        host.StartCoroutine(SimulatedRewardRoutine(host, onRewarded));
 #else
         onClosedOrFailed?.Invoke();
 #endif
@@ -105,9 +113,9 @@ public static class AdRewardService
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    private static IEnumerator SimulatedRewardRoutine(MonoBehaviour host, Action onRewarded, Action onClosedOrFailed)
+    private static IEnumerator SimulatedRewardRoutine(MonoBehaviour host, Action onRewarded)
     {
-        isShowingPreview = true;
+        previewHost = host;
         Canvas root = UITheme.FindRootCanvas(host);
         GameObject overlay = null;
         Image fillImg = null;
@@ -168,13 +176,13 @@ public static class AdRewardService
             if (statusTxt != null)
             {
                 int secLeft = Mathf.Max(1, Mathf.CeilToInt(duration - elapsed));
-                statusTxt.text = $"Đang nhận phần thưởng ({secLeft}s)...\n<size=24><color=#6E6557>(Bản thử nghiệm nội bộ • Sẵn sàng nối AdMob)</color></size>";
+                statusTxt.text = $"Đang nhận phần thưởng ({secLeft}s)...\n<size=24><color=#6E6557>Quảng cáo mô phỏng trong bản thử</color></size>";
             }
             yield return null;
         }
 
         if (overlay != null) UnityEngine.Object.Destroy(overlay);
-        isShowingPreview = false;
+        previewHost = null;
         RecordAdWatched();
         onRewarded?.Invoke();
     }
