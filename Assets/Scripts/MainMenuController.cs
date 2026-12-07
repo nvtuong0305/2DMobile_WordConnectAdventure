@@ -627,9 +627,14 @@ public class MainMenuController : MonoBehaviour
         CloseActiveHubModal();
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
 
-        activeHubModal = UITheme.CreateImageObject("HubModalOverlay", mainCanvas.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
+        activeHubModal = new GameObject("HubModalOverlay", typeof(RectTransform));
+        activeHubModal.layer = mainCanvas.gameObject.layer;
+        activeHubModal.transform.SetParent(mainCanvas.transform, false);
         UITheme.Stretch(activeHubModal.GetComponent<RectTransform>());
-        Button dimBtn = activeHubModal.AddComponent<Button>();
+
+        GameObject backdrop = UITheme.CreateImageObject("DimBackdrop", activeHubModal.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
+        UITheme.Stretch(backdrop.GetComponent<RectTransform>());
+        Button dimBtn = backdrop.AddComponent<Button>();
         dimBtn.transition = Selectable.Transition.None;
         dimBtn.onClick.AddListener(CloseActiveHubModal);
 
@@ -741,7 +746,7 @@ public class MainMenuController : MonoBehaviour
     void OpenChallengeHubModal()
     {
         GameObject card;
-        CreateHubModalShell("CHẾ ĐỘ THỬ THÁCH", 860f, out card);
+        CreateHubModalShell("CHẾ ĐỘ THỬ THÁCH", 940f, out card);
 
         bool dailyDone = PlayerProfile.IsDailyChallengeCompletedToday();
         int bestEndless = PlayerProfile.GetBestEndlessStreak();
@@ -750,8 +755,8 @@ public class MainMenuController : MonoBehaviour
         GameObject dailyCard = UITheme.CreateImageObject("DailyChallengeCard", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
         RectTransform dcr = dailyCard.GetComponent<RectTransform>();
         dcr.anchorMin = dcr.anchorMax = new Vector2(0.5f, 0.5f);
-        dcr.anchoredPosition = new Vector2(0f, 150f);
-        dcr.sizeDelta = new Vector2(720f, 210f);
+        dcr.anchoredPosition = new Vector2(0f, 175f);
+        dcr.sizeDelta = new Vector2(740f, 220f);
 
         TextMeshProUGUI dTitle = UITheme.CreateText("DailyTitle", dailyCard.transform, "THỬ THÁCH HẰNG NGÀY", 30f, UITheme.WoodDark);
         RectTransform dtr = dTitle.rectTransform;
@@ -765,28 +770,29 @@ public class MainMenuController : MonoBehaviour
         ddr.anchorMin = new Vector2(0f, 0.44f); ddr.anchorMax = new Vector2(1f, 0.70f);
         ddr.offsetMin = new Vector2(24f, 0f); ddr.offsetMax = new Vector2(-24f, 0f);
 
-        CreateSettingPillRow(dailyCard.transform, "BtnStartDaily", dailyDone ? "CHƠI LẠI THỬ THÁCH NGÀY" : "CHƠI THỬ THÁCH NGÀY (+35)", "btn_emerald_pill", new Vector2(0f, -52f), LaunchDailyChallenge);
+        CreateSettingPillRow(dailyCard.transform, "BtnStartDaily", dailyDone ? "CHƠI LẠI THỬ THÁCH NGÀY" : "CHƠI THỬ THÁCH NGÀY (+35)", "btn_emerald_pill", new Vector2(0f, -56f), LaunchDailyChallenge);
 
         // Card 2: Endless Marathon Mode
         GameObject endCard = UITheme.CreateImageObject("EndlessModeCard", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
         RectTransform ecr = endCard.GetComponent<RectTransform>();
         ecr.anchorMin = ecr.anchorMax = new Vector2(0.5f, 0.5f);
-        ecr.anchoredPosition = new Vector2(0f, -95f);
-        ecr.sizeDelta = new Vector2(720f, 224f);
+        ecr.anchoredPosition = new Vector2(0f, -92f);
+        ecr.sizeDelta = new Vector2(740f, 268f);
 
         TextMeshProUGUI eTitle = UITheme.CreateText("EndlessTitle", endCard.transform, "CHẾ ĐỘ VÔ TẬN (ENDLESS)", 30f, UITheme.WoodDark);
         RectTransform etr = eTitle.rectTransform;
-        etr.anchorMin = new Vector2(0f, 0.68f); etr.anchorMax = new Vector2(1f, 0.94f);
+        etr.anchorMin = new Vector2(0f, 0.74f); etr.anchorMax = new Vector2(1f, 0.95f);
         etr.offsetMin = Vector2.zero; etr.offsetMax = Vector2.zero;
 
         TextMeshProUGUI eDesc = UITheme.CreateText("EndlessDesc", endCard.transform,
-            $"Chinh phục liên tiếp không giới hạn • Thưởng mốc +25 vàng mỗi 3 màn\nKỷ lục hiện tại: {bestEndless} màn liên tiếp",
-            22f, UITheme.TextMuted, FontStyles.Normal);
+            $"Chinh phục liên tiếp • Thưởng +25 vàng mỗi 3 màn\nKỷ lục hiện tại: {bestEndless} màn liên tiếp",
+            21f, UITheme.TextMuted, FontStyles.Normal);
+        eDesc.lineSpacing = 4f;
         RectTransform edr = eDesc.rectTransform;
-        edr.anchorMin = new Vector2(0f, 0.40f); edr.anchorMax = new Vector2(1f, 0.70f);
+        edr.anchorMin = new Vector2(0f, 0.40f); edr.anchorMax = new Vector2(1f, 0.74f);
         edr.offsetMin = new Vector2(24f, 0f); edr.offsetMax = new Vector2(-24f, 0f);
 
-        CreateSettingPillRow(endCard.transform, "BtnStartEndless", "BẮT ĐẦU VÔ TẬN", "btn_gold_ribbon", new Vector2(0f, -56f), LaunchEndlessMode, darkText: true);
+        CreateSettingPillRow(endCard.transform, "BtnStartEndless", "BẮT ĐẦU VÔ TẬN", "btn_gold_ribbon", new Vector2(0f, -74f), LaunchEndlessMode, darkText: true);
     }
 
     void LaunchDailyChallenge()
@@ -819,7 +825,7 @@ public class MainMenuController : MonoBehaviour
 
     RectTransform CreateModalScrollArea(Transform card, float topY, float bottomY, out GameObject contentObj)
     {
-        GameObject srObj = new GameObject("ModalScroll", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D));
+        GameObject srObj = new GameObject("ModalScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
         srObj.transform.SetParent(card, false);
         RectTransform srRect = srObj.GetComponent<RectTransform>();
         srRect.anchorMin = new Vector2(0f, 0f);
@@ -827,9 +833,16 @@ public class MainMenuController : MonoBehaviour
         srRect.offsetMin = new Vector2(44f, bottomY);
         srRect.offsetMax = new Vector2(-44f, -topY);
 
+        Image srBg = srObj.GetComponent<Image>();
+        srBg.color = new Color(0f, 0f, 0f, 0f);
+        srBg.raycastTarget = true;
+
         ScrollRect sr = srObj.GetComponent<ScrollRect>();
         sr.horizontal = false;
         sr.vertical = true;
+        sr.inertia = true;
+        sr.decelerationRate = 0.135f;
+        sr.scrollSensitivity = 35f;
         sr.viewport = srRect;
         sr.movementType = ScrollRect.MovementType.Elastic;
 
@@ -839,6 +852,8 @@ public class MainMenuController : MonoBehaviour
         cRect.anchorMin = new Vector2(0f, 1f);
         cRect.anchorMax = new Vector2(1f, 1f);
         cRect.pivot = new Vector2(0.5f, 1f);
+        cRect.offsetMin = Vector2.zero;
+        cRect.offsetMax = Vector2.zero;
         cRect.anchoredPosition = Vector2.zero;
         sr.content = cRect;
         return cRect;
@@ -1177,7 +1192,7 @@ public class MainMenuController : MonoBehaviour
     void OpenPlayerProfileModal()
     {
         GameObject card;
-        CreateHubModalShell("HỒ SƠ HÀNH TRÌNH", 960f, out card);
+        CreateHubModalShell("HỒ SƠ HÀNH TRÌNH", 1010f, out card);
 
         int stars = PlayerProfile.GetTotalStars(PlayerProfile.TotalGameLevels);
         int nextRankStars = PlayerProfile.GetNextRankStars();
@@ -1472,7 +1487,7 @@ public class MainMenuController : MonoBehaviour
         const float rowH = 128f;
         const float gap = 14f;
         int count = showQuestsFirst ? PlayerProfile.DailyQuests.Length : PlayerProfile.Achievements.Length;
-        cRect.sizeDelta = new Vector2(0f, count * (rowH + gap) + 12f);
+        cRect.sizeDelta = new Vector2(0f, count * (rowH + gap) + 28f);
 
         for (int i = 0; i < count; i++)
         {
@@ -1660,7 +1675,7 @@ public class MainMenuController : MonoBehaviour
         sr.offsetMin = Vector2.zero;
         sr.offsetMax = Vector2.zero;
 
-        GameObject bg = UITheme.CreateImageObject("Background", sliderObj.transform, UITheme.FallbackRoundedSprite, new Color(0.24f, 0.16f, 0.10f, 0.28f), true, false);
+        GameObject bg = UITheme.CreateImageObject("Background", sliderObj.transform, UITheme.FallbackRoundedSprite, new Color(0.24f, 0.16f, 0.10f, 0.28f), true, true);
         UITheme.Stretch(bg.GetComponent<RectTransform>());
 
         GameObject fillArea = new GameObject("Fill Area", typeof(RectTransform));
@@ -1773,7 +1788,7 @@ public class MainMenuController : MonoBehaviour
         GameObject tTab = UITheme.CreateImageObject("TabThemes", card.transform, themeTabSp, Color.white, true, true);
         RectTransform ttrTab = tTab.GetComponent<RectTransform>();
         ttrTab.anchorMin = ttrTab.anchorMax = new Vector2(0.5f, 1f);
-        ttrTab.anchoredPosition = new Vector2(-195f, -264f);
+        ttrTab.anchoredPosition = new Vector2(-195f, -282f);
         ttrTab.sizeDelta = new Vector2(360f, 64f);
         Button tb = tTab.AddComponent<Button>();
         tb.targetGraphic = tTab.GetComponent<Image>();
@@ -1785,7 +1800,7 @@ public class MainMenuController : MonoBehaviour
         GameObject trTab = UITheme.CreateImageObject("TabTrails", card.transform, trailTabSp, Color.white, true, true);
         RectTransform trrTab = trTab.GetComponent<RectTransform>();
         trrTab.anchorMin = trrTab.anchorMax = new Vector2(0.5f, 1f);
-        trrTab.anchoredPosition = new Vector2(195f, -264f);
+        trrTab.anchoredPosition = new Vector2(195f, -282f);
         trrTab.sizeDelta = new Vector2(360f, 64f);
         Button trb = trTab.AddComponent<Button>();
         trb.targetGraphic = trTab.GetComponent<Image>();
@@ -1802,7 +1817,7 @@ public class MainMenuController : MonoBehaviour
                 var th = PlayerProfile.Themes[t];
                 bool unlocked = PlayerProfile.IsThemeUnlocked(t);
                 bool isEquipped = (t == equipped);
-                float yPos = 148f - t * 118f;
+                float yPos = 132f - t * 116f;
 
                 GameObject row = UITheme.CreateImageObject($"ThemeRow_{t}", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
                 RectTransform rr = row.GetComponent<RectTransform>();
@@ -1883,7 +1898,7 @@ public class MainMenuController : MonoBehaviour
             var tr = PlayerProfile.SwipeTrails[t];
             bool unlocked = PlayerProfile.IsTrailUnlocked(t);
             bool isEquipped = (t == equippedTrail);
-            float yPos = 148f - t * 118f;
+            float yPos = 132f - t * 116f;
 
             GameObject row = UITheme.CreateImageObject($"TrailRow_{t}", card.transform, UITheme.FallbackRoundedSprite, new Color(0.92f, 0.87f, 0.77f, 0.90f), true, false);
             RectTransform rr = row.GetComponent<RectTransform>();

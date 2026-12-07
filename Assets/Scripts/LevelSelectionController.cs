@@ -19,7 +19,9 @@ public class LevelSelectionController : MonoBehaviour
     private const int DefaultTotalLevels = LevelsPerChapter * TotalChapters; // 80 màn
     private const float MapWidth = 1080f;
     private const float ChapterHeight = 2050f;
-    private const float MapHeight = ChapterHeight * TotalChapters; // 16400f
+    private const float BottomMapPadding = 220f;
+    private const float TopMapPadding = 320f;
+    private const float MapHeight = BottomMapPadding + ChapterHeight * TotalChapters + TopMapPadding;
 
     struct ChapterInfo
     {
@@ -219,7 +221,7 @@ public class LevelSelectionController : MonoBehaviour
         float viewportH = mapScrollRect.viewport != null ? mapScrollRect.viewport.rect.height : 1920f;
         float scrollable = Mathf.Max(1f, MapHeight - viewportH);
         float centerY = Mathf.Clamp01(mapScrollRect.verticalNormalizedPosition) * scrollable + viewportH * 0.5f;
-        int visibleChapter = Mathf.Clamp((int)(centerY / ChapterHeight), 0, TotalChapters - 1);
+        int visibleChapter = Mathf.Clamp((int)((centerY - BottomMapPadding) / ChapterHeight), 0, TotalChapters - 1);
 
         if (visibleChapter != activeChapterTab)
         {
@@ -233,10 +235,12 @@ public class LevelSelectionController : MonoBehaviour
     {
         if (contentPanel == null) return;
         contentPanel.localScale = Vector3.one;
-        contentPanel.anchorMin = new Vector2(0.5f, 0f);
-        contentPanel.anchorMax = new Vector2(0.5f, 0f);
+        contentPanel.anchorMin = new Vector2(0f, 0f);
+        contentPanel.anchorMax = new Vector2(1f, 0f);
         contentPanel.pivot = new Vector2(0.5f, 0f);
-        contentPanel.sizeDelta = new Vector2(MapWidth, MapHeight);
+        contentPanel.offsetMin = Vector2.zero;
+        contentPanel.offsetMax = Vector2.zero;
+        contentPanel.sizeDelta = new Vector2(0f, MapHeight);
         contentPanel.anchoredPosition = Vector2.zero;
 
         Image mapImg = contentPanel.GetComponent<Image>();
@@ -260,10 +264,13 @@ public class LevelSelectionController : MonoBehaviour
             Sprite bgSp = UITheme.LoadProSprite(Chapters[c].bgSprite);
             GameObject bgObj = UITheme.CreateImageObject(name, contentPanel, bgSp, Color.white, sliced: false, raycastTarget: false);
             RectTransform rt = bgObj.GetComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, c * ChapterHeight);
-            rt.sizeDelta = new Vector2(MapWidth, ChapterHeight);
+            float bgY = c == 0 ? 0f : BottomMapPadding + c * ChapterHeight;
+            float bgH = ChapterHeight + (c == 0 ? BottomMapPadding : 0f) + (c == TotalChapters - 1 ? TopMapPadding : 0f);
+            rt.anchoredPosition = new Vector2(0f, bgY);
+            rt.sizeDelta = new Vector2(0f, bgH);
             bgObj.GetComponent<Image>().preserveAspect = false;
             bgObj.transform.SetSiblingIndex(c);
         }
@@ -276,10 +283,11 @@ public class LevelSelectionController : MonoBehaviour
 
             GameObject seamObj = UITheme.CreateImageObject(seamName, contentPanel, seamSp, Color.white, sliced: false, raycastTarget: false);
             RectTransform rt = seamObj.GetComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, c * ChapterHeight);
-            rt.sizeDelta = new Vector2(MapWidth, 240f);
+            rt.anchoredPosition = new Vector2(0f, BottomMapPadding + c * ChapterHeight);
+            rt.sizeDelta = new Vector2(0f, 240f);
             seamObj.transform.SetSiblingIndex(TotalChapters + c - 1);
         }
     }
@@ -311,7 +319,7 @@ public class LevelSelectionController : MonoBehaviour
         int chapter = index / LevelsPerChapter;
         int localIdx = index % LevelsPerChapter;
         float x = Mathf.Sin(index * 0.72f) * 275f;
-        float y = chapter * ChapterHeight + 310f + localIdx * 172f;
+        float y = BottomMapPadding + chapter * ChapterHeight + 310f + localIdx * 172f;
         return new Vector2(x, y);
     }
 
@@ -394,7 +402,7 @@ public class LevelSelectionController : MonoBehaviour
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             float sideX = (c % 2 == 0) ? 360f : -360f;
-            rt.anchoredPosition = new Vector2(sideX, c * ChapterHeight + 920f);
+            rt.anchoredPosition = new Vector2(sideX, BottomMapPadding + c * ChapterHeight + 920f);
             rt.sizeDelta = new Vector2(142f, 142f);
             deco.GetComponent<Image>().preserveAspect = true;
             UITheme.AddShadow(deco, new Color(0f, 0f, 0f, 0.34f), new Vector2(0f, -8f));
@@ -502,9 +510,19 @@ public class LevelSelectionController : MonoBehaviour
         }
 
         if (mapScrollRect.verticalScrollbar != null)
-            mapScrollRect.verticalScrollbar.gameObject.SetActive(false);
+        {
+            GameObject vBar = mapScrollRect.verticalScrollbar.gameObject;
+            mapScrollRect.verticalScrollbar = null;
+            vBar.SetActive(false);
+        }
         if (mapScrollRect.horizontalScrollbar != null)
-            mapScrollRect.horizontalScrollbar.gameObject.SetActive(false);
+        {
+            GameObject hBar = mapScrollRect.horizontalScrollbar.gameObject;
+            mapScrollRect.horizontalScrollbar = null;
+            hBar.SetActive(false);
+        }
+        foreach (Scrollbar sb in mapScrollRect.GetComponentsInChildren<Scrollbar>(true))
+            sb.gameObject.SetActive(false);
 
         RectTransform svRect = mapScrollRect.GetComponent<RectTransform>();
         if (svRect != null) UITheme.Stretch(svRect);
@@ -533,7 +551,7 @@ public class LevelSelectionController : MonoBehaviour
             RectTransform gRect = gate.GetComponent<RectTransform>();
             gRect.anchorMin = gRect.anchorMax = new Vector2(0.5f, 0f);
             gRect.pivot = new Vector2(0.5f, 0.5f);
-            gRect.anchoredPosition = new Vector2(0f, c * ChapterHeight + 135f);
+            gRect.anchoredPosition = new Vector2(0f, BottomMapPadding + c * ChapterHeight + 135f);
             gRect.sizeDelta = new Vector2(930f, 122f);
             UITheme.AddShadow(gate, new Color(0.04f, 0.04f, 0.08f, 0.52f), new Vector2(0f, -8f));
 
@@ -949,9 +967,12 @@ public class LevelSelectionController : MonoBehaviour
     {
         if (mainCanvas.transform.Find("ChapterTabsScroll") != null) return;
 
-        GameObject scrollObj = new GameObject("ChapterTabsScroll", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D));
+        GameObject scrollObj = new GameObject("ChapterTabsScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
         scrollObj.layer = mainCanvas.gameObject.layer;
         scrollObj.transform.SetParent(mainCanvas.transform, false);
+        Image srBg = scrollObj.GetComponent<Image>();
+        srBg.color = new Color(0f, 0f, 0f, 0f);
+        srBg.raycastTarget = true;
         RectTransform srRect = scrollObj.GetComponent<RectTransform>();
         srRect.anchorMin = new Vector2(0f, 1f);
         srRect.anchorMax = new Vector2(1f, 1f);
@@ -1046,7 +1067,7 @@ public class LevelSelectionController : MonoBehaviour
 
         float viewportH = mapScrollRect.viewport != null ? mapScrollRect.viewport.rect.height : 1920f;
         float scrollable = Mathf.Max(1f, MapHeight - viewportH);
-        float focusY = chapterIndex * ChapterHeight + ChapterHeight * 0.44f;
+        float focusY = BottomMapPadding + chapterIndex * ChapterHeight + ChapterHeight * 0.44f;
         float targetNorm = Mathf.Clamp01((focusY - viewportH * 0.5f) / scrollable);
 
         if (scrollAnimRoutine != null) StopCoroutine(scrollAnimRoutine);

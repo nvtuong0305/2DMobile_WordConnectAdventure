@@ -938,14 +938,25 @@ public class GameplayUIPolish : MonoBehaviour
         timeUpPopup.SetActive(false);
     }
 
+    GameObject CreatePopupOverlayWithBackdrop(string name, UnityEngine.Events.UnityAction onBackdropClick)
+    {
+        GameObject overlay = new GameObject(name, typeof(RectTransform));
+        overlay.layer = canvas.gameObject.layer;
+        overlay.transform.SetParent(canvas.transform, false);
+        UITheme.Stretch(overlay.GetComponent<RectTransform>());
+
+        GameObject backdrop = UITheme.CreateImageObject("DimBackdrop", overlay.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
+        UITheme.Stretch(backdrop.GetComponent<RectTransform>());
+        Button dimBtn = backdrop.AddComponent<Button>();
+        dimBtn.transition = Selectable.Transition.None;
+        dimBtn.onClick.AddListener(onBackdropClick);
+        return overlay;
+    }
+
     void CreateWordMeaningPopup()
     {
         if (canvas.transform.Find("WordMeaningPopup") != null) return;
-        wordMeaningPopup = UITheme.CreateImageObject("WordMeaningPopup", canvas.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
-        UITheme.Stretch(wordMeaningPopup.GetComponent<RectTransform>());
-        Button dimBtn = wordMeaningPopup.AddComponent<Button>();
-        dimBtn.transition = Selectable.Transition.None;
-        dimBtn.onClick.AddListener(HideWordMeaningPopup);
+        wordMeaningPopup = CreatePopupOverlayWithBackdrop("WordMeaningPopup", HideWordMeaningPopup);
 
         Sprite cardSp = UITheme.LoadProSprite("panel_cute_card") ?? UITheme.FallbackRoundedSprite;
         GameObject card = UITheme.CreateImageObject("MeaningCard", wordMeaningPopup.transform, cardSp, Color.white, sliced: true, raycastTarget: true);
@@ -1007,11 +1018,7 @@ public class GameplayUIPolish : MonoBehaviour
     void CreateCoinShopPopup()
     {
         if (canvas.transform.Find("CoinShopPopup") != null) return;
-        coinShopPopup = UITheme.CreateImageObject("CoinShopPopup", canvas.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
-        UITheme.Stretch(coinShopPopup.GetComponent<RectTransform>());
-        Button dimBtn = coinShopPopup.AddComponent<Button>();
-        dimBtn.transition = Selectable.Transition.None;
-        dimBtn.onClick.AddListener(HideCoinShopPopup);
+        coinShopPopup = CreatePopupOverlayWithBackdrop("CoinShopPopup", HideCoinShopPopup);
 
         Sprite cardSp = UITheme.LoadProSprite("panel_cute_card") ?? UITheme.FallbackRoundedSprite;
         GameObject card = UITheme.CreateImageObject("ShopCard", coinShopPopup.transform, cardSp, Color.white, sliced: true, raycastTarget: true);
@@ -1199,11 +1206,7 @@ public class GameplayUIPolish : MonoBehaviour
         // 2. Popup danh sách Từ Ẩn phong cách thẻ gỗ kem đồng nhất
         if (canvas.transform.Find("BonusWordsPopup") == null)
         {
-            bonusWordsPopup = UITheme.CreateImageObject("BonusWordsPopup", canvas.transform, null, UITheme.BackdropDim, sliced: false, raycastTarget: true);
-            UITheme.Stretch(bonusWordsPopup.GetComponent<RectTransform>());
-            Button bgCloseBtn = bonusWordsPopup.AddComponent<Button>();
-            bgCloseBtn.transition = Selectable.Transition.None;
-            bgCloseBtn.onClick.AddListener(CloseBonusWordsPopup);
+            bonusWordsPopup = CreatePopupOverlayWithBackdrop("BonusWordsPopup", CloseBonusWordsPopup);
 
             Sprite cardSp = UITheme.LoadProSprite("panel_cute_card") ?? UITheme.FallbackRoundedSprite;
             GameObject card = UITheme.CreateImageObject("BonusCard", bonusWordsPopup.transform, cardSp, Color.white, sliced: true, raycastTarget: true);
