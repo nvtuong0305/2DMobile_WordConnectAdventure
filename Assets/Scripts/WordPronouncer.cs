@@ -29,6 +29,7 @@ public static class WordPronouncer
 
 #if UNITY_ANDROID && !UNITY_EDITOR
     private static bool androidWarmStarted;
+    private static bool androidSpeechRequested;
 #elif UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
     private static Process activeSpeechProcess;
 #endif
@@ -79,13 +80,38 @@ public static class WordPronouncer
         return loaded;
     }
 
+    public static void Stop()
+    {
+        if (SoundManager.instance != null) SoundManager.instance.StopVoice();
+        try
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!androidSpeechRequested) return;
+            androidSpeechRequested = false;
+            using (var bridge = new AndroidJavaClass("com.wordcraft.noichuphieuluu.AndroidTtsBridge"))
+                bridge.CallStatic("stop");
+#elif UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+            if (activeSpeechProcess == null) return;
+            if (!activeSpeechProcess.HasExited) activeSpeechProcess.Kill();
+            activeSpeechProcess.Dispose();
+            activeSpeechProcess = null;
+#endif
+        }
+        catch (Exception ex)
+        {
+            UnityEngine.Debug.LogWarning("Không thể dừng phát âm: " + ex.Message);
+        }
+    }
+
     public static void Speak(string word, bool forceEvenIfAutoOff = true)
     {
         if (!forceEvenIfAutoOff && !IsEnabled) return;
-        if (SoundManager.instance != null && SoundManager.instance.isSfxMuted) return;
+        if (SoundManager.instance != null && (SoundManager.instance.isSfxMuted || SoundManager.instance.SfxVolume <= 0f)) return;
 
         string clean = SanitizeEnglishWord(word);
         if (string.IsNullOrEmpty(clean)) return;
+
+        Stop();
 
         // Tier 1: Bundled offline voice clip played via dedicated SoundManager voice channel
         AudioClip bundled = LoadBundledClip(clean);
@@ -100,22 +126,16 @@ public static class WordPronouncer
         try
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
-            float vol = SoundManager.instance != null ? Mathf.Clamp(Mathf.Max(0.45f, SoundManager.instance.SfxVolume), 0.1f, 1f) : 0.90f;
+            float vol = SoundManager.instance != null ? SoundManager.instance.SfxVolume : 0.90f;
             using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
             using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
             using (var bridge = new AndroidJavaClass("com.wordcraft.noichuphieuluu.AndroidTtsBridge"))
             {
+                androidSpeechRequested = true;
                 bridge.CallStatic("speak", activity, spokenLower, vol);
             }
 #elif UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-            if (activeSpeechProcess != null && !activeSpeechProcess.HasExited)
-            {
-                try { activeSpeechProcess.Kill(); } catch { }
-                activeSpeechProcess.Dispose();
-                activeSpeechProcess = null;
-            }
-
-            int vol = SoundManager.instance != null ? Mathf.Clamp(Mathf.RoundToInt(SoundManager.instance.SfxVolume * 100f), 25, 100) : 88;
+            int vol = SoundManager.instance != null ? Mathf.RoundToInt(SoundManager.instance.SfxVolume * 100f) : 88;
             string psCommand =
                 $"Add-Type -AssemblyName System.Speech; " +
                 $"$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +

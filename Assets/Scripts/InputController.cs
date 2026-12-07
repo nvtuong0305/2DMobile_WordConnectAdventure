@@ -40,7 +40,7 @@ public class InputController : MonoBehaviour
     private PlayerProfile.SwipeTrailInfo activeTrail;
     private Vector2 lastMoteLocalPos;
     private bool hasLastMotePos;
-    private int selectStartFrame = -1;
+    private int activePointerId;
 
     void Awake()
     {
@@ -197,13 +197,11 @@ public class InputController : MonoBehaviour
         return 0.74f;
     }
 
-    void Update()
+    public void DragSelecting(PointerEventData pointer)
     {
-        if (!isSelecting) return;
+        if (!isSelecting || pointer.pointerId != activePointerId) return;
 
-        Vector2 pointerLocal = GetPointerLocalInCircle();
-
-        // Forgiving continuous circular hit-testing so fast swipes never miss letters
+        Vector2 pointerLocal = GetPointerLocalInCircle(pointer);
         PerformContinuousHitTest(pointerLocal);
 
         // Update canvas ribbon points + distance-throttled starlight trail motes
@@ -222,30 +220,13 @@ public class InputController : MonoBehaviour
                 GameVFX.SpawnTrailMote(this, swipeRibbon.transform, pointerLocal, moteCol, activeTrail.fallingPetals);
             }
         }
-
-        // Fallback release detection anywhere on screen using Unity New Input System
-        bool pointerReleased = GameInput.IsPrimaryPointerReleasedThisFrame() ||
-            (Time.frameCount > selectStartFrame && !GameInput.IsPrimaryPointerPressed());
-
-        if (pointerReleased)
-        {
-            FinishSelecting();
-        }
     }
 
-    Vector2 GetPointerLocalInCircle()
+    Vector2 GetPointerLocalInCircle(PointerEventData pointer)
     {
-        RectTransform circleRect = circleTransform as RectTransform;
-        if (circleRect == null) return Vector2.zero;
-
-        Vector2 screenPos = GameInput.GetPrimaryPointerPosition();
-        Canvas rootCanvas = mainCanvas != null ? mainCanvas.rootCanvas : UITheme.FindRootCanvas(this);
-        Camera uiCam = (rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
-            ? (rootCanvas.worldCamera != null ? rootCanvas.worldCamera : mainCamera)
-            : null;
-
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(circleRect, screenPos, uiCam, out Vector2 localPt);
-        return localPt;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            (RectTransform)circleTransform, pointer.position, pointer.pressEventCamera, out Vector2 localPoint);
+        return localPoint;
     }
 
     void PerformContinuousHitTest(Vector2 localPt)
@@ -280,28 +261,30 @@ public class InputController : MonoBehaviour
         swipeRibbon.SetAnchorsAndPointer(anchorBuffer, pointerLocal);
     }
 
-    public void StartSelecting(LetterNode node)
+    public void StartSelecting(LetterNode node, PointerEventData pointer)
     {
-        if (!interactionEnabled || isShuffling || node == null) return;
+        if (!interactionEnabled || isShuffling || isSelecting || pointer.button != PointerEventData.InputButton.Left) return;
         StopSwipeTutorial();
         EnsureSwipeRibbon();
 
         ResetAllNodeColors();
         isSelecting = true;
-        selectStartFrame = Time.frameCount;
+        activePointerId = pointer.pointerId;
         currentWord = "";
         selectedNodes.Clear();
         hasLastMotePos = false;
 
         RectTransform nr = node.transform as RectTransform;
         Vector2 startAnchor = nr != null ? nr.anchoredPosition : Vector2.zero;
+        Vector2 pointerLocal = GetPointerLocalInCircle(pointer);
         if (swipeRibbon != null)
-            swipeRibbon.BeginDrag(startAnchor, GetPointerLocalInCircle());
+            swipeRibbon.BeginDrag(startAnchor, pointerLocal);
 
         AddNode(node);
+        SyncRibbonPoints(pointerLocal);
     }
 
-    public void HoverSelecting(LetterNode node)
+    void HoverSelecting(LetterNode node)
     {
         if (!interactionEnabled || !isSelecting || node == null) return;
 
@@ -316,9 +299,14 @@ public class InputController : MonoBehaviour
             AddNode(node);
     }
 
-    public void FinishSelecting()
+    public void FinishSelecting(PointerEventData pointer)
     {
-        if (!isSelecting) return;
+        if (!isSelecting || pointer.pointerId != activePointerId) return;
+
+        // The last movement and release can arrive in the same input frame.
+        Vector2 pointerLocal = GetPointerLocalInCircle(pointer);
+        PerformContinuousHitTest(pointerLocal);
+        SyncRibbonPoints(pointerLocal);
         isSelecting = false;
 
         SwipeOutcome outcome = SwipeOutcome.Cancel;
@@ -399,9 +387,6 @@ public class InputController : MonoBehaviour
             GameVFX.SpawnStarSparkles(this, swipeRibbon.transform, nr.anchoredPosition, feverMode ? UITheme.GoldSoft : fxTint, 6, 0.65f);
         }
 
-        if (swipeRibbon != null)
-            SyncRibbonPoints(GetPointerLocalInCircle());
-
         if (SoundManager.instance != null)
             SoundManager.instance.PlaySelectWithPitch(selectedNodes.Count - 1);
         MobileHaptics.LightTick();
@@ -419,9 +404,6 @@ public class InputController : MonoBehaviour
             currentWord = currentWord.Substring(0, currentWord.Length - 1);
 
         UpdateCurrentWordDisplay();
-        if (swipeRibbon != null)
-            SyncRibbonPoints(GetPointerLocalInCircle());
-
         if (SoundManager.instance != null)
             SoundManager.instance.PlayBacktrack();
         MobileHaptics.LightTick();
@@ -430,16 +412,23 @@ public class InputController : MonoBehaviour
     public void SetInteractionEnabled(bool enabled)
     {
         interactionEnabled = enabled;
-        if (!enabled)
-        {
-            ResetAllNodeColors();
-            isSelecting = false;
-            currentWord = "";
-            selectedNodes.Clear();
-            hasLastMotePos = false;
-            if (swipeRibbon != null) swipeRibbon.ClearImmediate();
-            UpdateCurrentWordDisplay();
-        }
+        if (!enabled) CancelSelection();
+    }
+
+    void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && isSelecting) CancelSelection();
+    }
+
+    void CancelSelection()
+    {
+        ResetAllNodeColors();
+        isSelecting = false;
+        currentWord = "";
+        selectedNodes.Clear();
+        hasLastMotePos = false;
+        if (swipeRibbon != null) swipeRibbon.ClearImmediate();
+        UpdateCurrentWordDisplay();
     }
 
     public void SetCurrentWordText(TextMeshProUGUI label, System.Action<string> onChanged = null, System.Action<SwipeOutcome> onOutcome = null)

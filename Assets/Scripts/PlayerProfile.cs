@@ -18,7 +18,7 @@ public static class PlayerProfile
     public const string KeyLoginLastDate = "DailyLoginLastDate";
     public const string KeyLoginStreak = "DailyLoginStreak";
     public const string KeyDailyChallengeDate = "DailyChallengeDate";
-    public const string KeyDailyChallengeLevel = "DailyChallengeLevel";
+    public const string KeyDailyProgressDate = "DailyLevelProg_Date";
     public const string KeyIsDailyRun = "IsDailyChallengeRun";
     public const string KeyWheelDate = "LuckyWheelDate";
     public const string KeyWheelFreeUsed = "LuckyWheelFreeUsed";
@@ -396,8 +396,9 @@ public static class PlayerProfile
         DateTime today = DateTime.Now.Date;
         int hash = Math.Abs(today.Year * 10000 + today.Month * 100 + today.Day);
         // Pick an engaging non-trivial level (index >= 8)
-        int span = Mathf.Max(1, totalLevels - 8);
-        return 8 + (hash % span);
+        if (totalLevels <= 0) return 0;
+        int first = Mathf.Min(8, totalLevels - 1);
+        return first + (hash % (totalLevels - first));
     }
 
     public static void MarkDailyChallengeCompleted()
@@ -485,18 +486,23 @@ public static class PlayerProfile
         return Mathf.Max(0, MaxWheelAdSpinsPerDay - PlayerPrefs.GetInt(KeyWheelAdSpins, 0));
     }
 
-    public static void ConsumeFreeSpin()
+    public static bool ClaimWheelSpin(bool free, int reward)
     {
-        SyncWheelDate();
-        PlayerPrefs.SetInt(KeyWheelFreeUsed, 1);
-        PlayerPrefs.Save();
-    }
+        int coins = GetCoins();
+        if (free)
+        {
+            if (!HasFreeSpinToday()) return false;
+            PlayerPrefs.SetInt(KeyWheelFreeUsed, 1);
+        }
+        else
+        {
+            if (RemainingAdSpinsToday() <= 0) return false;
+            PlayerPrefs.SetInt(KeyWheelAdSpins, PlayerPrefs.GetInt(KeyWheelAdSpins, 0) + 1);
+        }
 
-    public static void ConsumeAdSpin()
-    {
-        SyncWheelDate();
-        PlayerPrefs.SetInt(KeyWheelAdSpins, PlayerPrefs.GetInt(KeyWheelAdSpins, 0) + 1);
+        PlayerPrefs.SetInt(KeyCoins, coins + reward);
         PlayerPrefs.Save();
+        return true;
     }
 
     // ==================== DAILY QUESTS ====================
@@ -847,6 +853,7 @@ public static class PlayerProfile
         PlayerPrefs.SetString(KeyLoginLastDate, "");
         PlayerPrefs.SetInt(KeyLoginStreak, 0);
         PlayerPrefs.SetString(KeyDailyChallengeDate, "");
+        PlayerPrefs.DeleteKey(KeyDailyProgressDate);
         PlayerPrefs.SetInt(KeyIsDailyRun, 0);
         PlayerPrefs.SetInt(KeyIsEndlessRun, 0);
         PlayerPrefs.SetInt(KeyBestEndlessStreak, 0);
@@ -867,6 +874,8 @@ public static class PlayerProfile
         for (int i = 0; i < totalLevels; i++)
         {
             PlayerPrefs.DeleteKey(StarKey(i));
+            PlayerPrefs.DeleteKey($"LevelProg_HintCount_{i}");
+            PlayerPrefs.DeleteKey($"LevelProg_HintCells_{i}");
             PlayerPrefs.DeleteKey($"LevelProg_Main_{i}");
             PlayerPrefs.DeleteKey($"LevelProg_Bonus_{i}");
         }

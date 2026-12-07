@@ -131,7 +131,7 @@ public static class UITheme
                 return parentCanvas.rootCanvas;
         }
 
-        Canvas[] allCanvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Canvas[] allCanvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include);
         foreach (Canvas c in allCanvases)
         {
             if (c != null && c.isRootCanvas && c.transform.parent == null)
@@ -148,8 +148,7 @@ public static class UITheme
     }
 
     /// <summary>
-    /// Khóa chiều rộng tham chiếu 1080px (MatchWidth = 0) để giao diện dọc KHÔNG BAO GIỜ bị tràn/đè ngang
-    /// trên các màn hình iPhone/Android siêu dài (19.5:9, 20:9).
+    /// Giữ tối thiểu vùng bố cục tham chiếu trên cả điện thoại dài và máy tính bảng dọc.
     /// </summary>
     public static void NormalizeCanvasScaler(Canvas canvas)
     {
@@ -158,8 +157,7 @@ public static class UITheme
         if (scaler == null) return;
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1080f, 1920f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
     }
 
     public static float GetSafeTopOffset(Canvas canvas)

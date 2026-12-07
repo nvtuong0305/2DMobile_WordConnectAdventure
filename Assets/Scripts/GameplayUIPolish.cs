@@ -265,7 +265,10 @@ public class GameplayUIPolish : MonoBehaviour
             info.pivot = new Vector2(0.5f, 0.5f);
             info.offsetMin = new Vector2(26f, 2f);
             info.offsetMax = new Vector2(-26f, -10f);
-            gameManager.levelInfoText.fontSize = 30f;
+            gameManager.levelInfoText.fontSize = 36f;
+            gameManager.levelInfoText.enableAutoSizing = true;
+            gameManager.levelInfoText.fontSizeMin = 28f;
+            gameManager.levelInfoText.fontSizeMax = 36f;
             gameManager.levelInfoText.lineSpacing = 4f;
             gameManager.levelInfoText.fontStyle = FontStyles.Bold;
             gameManager.levelInfoText.alignment = TextAlignmentOptions.Center;
@@ -931,7 +934,8 @@ public class GameplayUIPolish : MonoBehaviour
         dRect.offsetMax = new Vector2(-54f, 0f);
 
         CreatePopupPillButton(card.transform, "ExtendBtn", "+30 GIÂY  (30 VÀNG)", "btn_emerald_pill", new Vector2(0f, 6f), new Vector2(540f, 92f), () => gameManager.ExtendTimedModeCoins());
-        CreatePopupPillButton(card.transform, "ExtendFreeAdBtn", "+30 GIÂY MIỄN PHÍ (XEM QC)", "btn_gold_ribbon", new Vector2(0f, -104f), new Vector2(540f, 88f), () => gameManager.ExtendTimedModeFreeAd(), darkText: true);
+        if (AdRewardService.IsAvailable)
+            CreatePopupPillButton(card.transform, "ExtendFreeAdBtn", "+30 GIÂY MIỄN PHÍ (XEM QC)", "btn_gold_ribbon", new Vector2(0f, -104f), new Vector2(540f, 88f), () => gameManager.ExtendTimedModeFreeAd(), darkText: true);
         CreatePopupPillButton(card.transform, "RetryBtn", "CHƠI LẠI", "btn_coral_pill", new Vector2(-150f, -220f), new Vector2(260f, 84f), () => gameManager.ReplayCurrentLevel());
         CreatePopupPillButton(card.transform, "MapBtn", "BẢN ĐỒ", "btn_sky_pill", new Vector2(150f, -220f), new Vector2(260f, 84f), () => gameManager.GoToLevelSelection());
 
@@ -1010,6 +1014,7 @@ public class GameplayUIPolish : MonoBehaviour
     public void HideWordMeaningPopup()
     {
         if (wordMeaningPopup == null || !wordMeaningPopup.activeSelf) return;
+        WordPronouncer.Stop();
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         wordMeaningPopup.SetActive(false);
         if (gameManager != null) gameManager.SetBonusPopupOpen(false);
@@ -1090,11 +1095,16 @@ public class GameplayUIPolish : MonoBehaviour
             string head = neededCoins > 0
                 ? $"Bạn cần <b>{neededCoins} vàng</b> (hiện có {gameManager.CurrentCoins} vàng)."
                 : $"Số dư hiện tại: <b>{gameManager.CurrentCoins} vàng</b>.";
-            coinShopDescText.text = $"{head}\n\nMẹo: Tìm thêm từ phụ để kiếm +5 vàng mỗi từ, hoặc xem quảng cáo nhận ngay +50 vàng!\n<size=24><color=#6E6557>Còn {remaining}/{AdRewardService.MaxDailyAds} lượt nhận thưởng hôm nay</color></size>";
+            coinShopDescText.text = !AdRewardService.IsAvailable
+                ? $"{head}\n\nKiếm vàng từ từ ẩn, vượt màn và quà ngày." : $"{head}\n\nMẹo: Tìm thêm từ phụ để kiếm +5 vàng mỗi từ, hoặc xem quảng cáo nhận ngay +50 vàng!\n<size=24><color=#6E6557>Còn {remaining}/{AdRewardService.MaxDailyAds} lượt nhận thưởng hôm nay</color></size>";
         }
 
         bool canAd = AdRewardService.CanWatchRewardedAd();
-        if (coinShopAdBtn != null) coinShopAdBtn.interactable = canAd;
+        if (coinShopAdBtn != null)
+        {
+            coinShopAdBtn.gameObject.SetActive(AdRewardService.IsAvailable);
+            coinShopAdBtn.interactable = canAd;
+        }
         if (coinShopAdBtnText != null)
             coinShopAdBtnText.text = canAd ? "XEM QUẢNG CÁO (+50 VÀNG)" : "HẾT LƯỢT HÔM NAY";
 
@@ -1315,6 +1325,30 @@ public class GameplayUIPolish : MonoBehaviour
         if (gameManager != null) gameManager.SetBonusPopupOpen(false);
     }
 
+    private CanvasGroup wordToastGroup;
+    private TextMeshProUGUI wordToastLabel;
+    private GameObject toastSpeaker;
+    private GameObject winSpeaker;
+    private string toastWord;
+    private string winWord;
+
+    public void ResetWordFeedback()
+    {
+        SetToastWord(null);
+        if (wordToastGroup != null) wordToastGroup.alpha = 0f;
+    }
+
+    public void SetToastWord(string word)
+    {
+        toastWord = word;
+        if (toastSpeaker == null) return;
+        bool hasWord = !string.IsNullOrEmpty(word);
+        toastSpeaker.SetActive(hasWord);
+        wordToastGroup.blocksRaycasts = hasWord;
+        wordToastGroup.interactable = hasWord;
+        wordToastLabel.rectTransform.offsetMax = new Vector2(hasWord ? -186f : -18f, -18f);
+    }
+
     void CreateToast()
     {
         if (canvas.transform.Find("GameplayToast") != null) return;
@@ -1333,6 +1367,12 @@ public class GameplayUIPolish : MonoBehaviour
         TextMeshProUGUI label = UITheme.CreateText("ToastText", toast.transform, "", 31f, Color.white);
         UITheme.Stretch(label.rectTransform, 18f);
         UITheme.AddShadow(label.gameObject, new Color(0f, 0f, 0f, 0.78f), new Vector2(2f, -2f));
+        wordToastGroup = group;
+        wordToastLabel = label;
+        CreatePopupPillButton(toast.transform, "ToastSpeaker", "NGHE", "btn_sky_pill",
+            new Vector2(288f, 0f), new Vector2(146f, 70f), () => WordPronouncer.Speak(toastWord));
+        toastSpeaker = toast.transform.Find("ToastSpeaker").gameObject;
+        SetToastWord(null);
         gameManager.RegisterToast(label, group);
     }
 
@@ -1413,7 +1453,11 @@ public class GameplayUIPolish : MonoBehaviour
 
         if (card.Find("PauseMapButton") == null)
         {
-            bool showAdminWin = AdminTestTools.AdminTestModeEnabled;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            const bool showAdminWin = true;
+#else
+            const bool showAdminWin = false;
+#endif
             Sprite skySp = UITheme.LoadProSprite("btn_sky_pill") ?? UITheme.FallbackRoundedSprite;
             GameObject mapBtnObj = UITheme.CreateImageObject("PauseMapButton", card, skySp, Color.white, sliced: true, raycastTarget: true);
             RectTransform mRect = mapBtnObj.GetComponent<RectTransform>();
@@ -1433,7 +1477,7 @@ public class GameplayUIPolish : MonoBehaviour
             UITheme.Stretch(mapTxt.rectTransform, 10f);
             UITheme.AddShadow(mapTxt.gameObject, new Color(0f, 0.16f, 0.32f, 0.78f), new Vector2(2f, -2f));
 
-            if (showAdminWin)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             {
                 Sprite goldSp = UITheme.LoadProSprite("btn_gold_ribbon") ?? UITheme.FallbackRoundedSprite;
                 GameObject winBtnObj = UITheme.CreateImageObject("AdminQuickWinButton", card, goldSp, Color.white, sliced: true, raycastTarget: true);
@@ -1453,6 +1497,7 @@ public class GameplayUIPolish : MonoBehaviour
                 winTxt.textWrappingMode = TextWrappingModes.NoWrap;
                 UITheme.Stretch(winTxt.rectTransform, 10f);
             }
+#endif
         }
     }
 
@@ -1575,6 +1620,13 @@ public class GameplayUIPolish : MonoBehaviour
             winVocabRecapText = UITheme.CreateText("WinVocabRecapText", recapBox.transform, "", 24f, UITheme.WoodDark, FontStyles.Normal);
             UITheme.Stretch(winVocabRecapText.rectTransform, 14f);
             winVocabRecapText.lineSpacing = 4f;
+            winVocabRecapText.enableAutoSizing = true;
+            winVocabRecapText.fontSizeMin = 18f;
+            winVocabRecapText.fontSizeMax = 24f;
+            CreatePopupPillButton(recapBox.transform, "WinSpeaker", "NGHE", "btn_sky_pill",
+                new Vector2(288f, 0f), new Vector2(146f, 70f), () => WordPronouncer.Speak(winWord));
+            winSpeaker = recapBox.transform.Find("WinSpeaker").gameObject;
+            winSpeaker.SetActive(false);
         }
 
         if (gameManager.winText != null)
@@ -1586,7 +1638,9 @@ public class GameplayUIPolish : MonoBehaviour
             wtRect.pivot = new Vector2(0.5f, 0.5f);
             wtRect.anchoredPosition = new Vector2(0f, 206f);
             wtRect.sizeDelta = new Vector2(760f, 144f);
-            gameManager.winText.fontSize = 39f;
+            gameManager.winText.enableAutoSizing = true;
+            gameManager.winText.fontSizeMin = 28f;
+            gameManager.winText.fontSizeMax = 39f;
             gameManager.winText.lineSpacing = 6f;
             gameManager.winText.fontStyle = FontStyles.Bold;
             gameManager.winText.alignment = TextAlignmentOptions.Center;
@@ -1695,12 +1749,20 @@ public class GameplayUIPolish : MonoBehaviour
         int bonusWordCount,
         int extraCoins,
         System.Collections.Generic.List<WordData> words,
-        bool isDailyChallengeBonus)
+        bool isDailyChallengeBonus,
+        string solvedWord)
     {
+        winWord = solvedWord;
+        if (winSpeaker != null)
+        {
+            bool hasWord = !string.IsNullOrEmpty(solvedWord);
+            winSpeaker.SetActive(hasWord);
+            winVocabRecapText.rectTransform.offsetMax = new Vector2(hasWord ? -170f : -14f, -14f);
+        }
         if (winDoubleBtnObj != null)
         {
             bool canDouble = AdRewardService.CanWatchRewardedAd() && baseAndDailyCoins > 0;
-            winDoubleBtnObj.SetActive(true);
+            winDoubleBtnObj.SetActive(AdRewardService.IsAvailable && baseAndDailyCoins > 0);
             if (winDoubleBtn != null) winDoubleBtn.interactable = canDouble;
             if (winDoubleBtnText != null)
                 winDoubleBtnText.text = canDouble ? $"NHẬN X2 (+{baseAndDailyCoins} VÀNG)" : "HẾT LƯỢT X2 HÔM NAY";
@@ -1731,8 +1793,13 @@ public class GameplayUIPolish : MonoBehaviour
             {
                 var lines = new System.Collections.Generic.List<string>();
                 int limit = Mathf.Min(4, words.Count);
-                for (int i = 0; i < limit; i++)
-                    lines.Add($"<b>{words[i].word}</b>: {words[i].meaning}");
+                WordData solved = words.Find(word => string.Equals(word.word, solvedWord, System.StringComparison.OrdinalIgnoreCase));
+                if (solved != null) lines.Add($"<b>{solved.word}</b>: {solved.meaning}");
+                foreach (WordData word in words)
+                {
+                    if (lines.Count >= limit) break;
+                    if (word != solved) lines.Add($"<b>{word.word}</b>: {word.meaning}");
+                }
                 winVocabRecapText.text = "<b>SỔ TỪ VỰNG ĐÃ LƯU</b>\n" + string.Join("   |   ", lines);
             }
             else

@@ -154,6 +154,7 @@ public class SoundManager : MonoBehaviour
     public void ToggleSFX()
     {
         isSfxMuted = !isSfxMuted;
+        if (isSfxMuted) WordPronouncer.Stop();
         PlayerPrefs.SetInt(KeySfxMuted, isSfxMuted ? 1 : 0);
         PlayerPrefs.Save();
     }
@@ -169,6 +170,8 @@ public class SoundManager : MonoBehaviour
     public void SetSfxVolume(float volume)
     {
         SfxVolume = Mathf.Clamp01(volume);
+        if (voiceSource != null) voiceSource.volume = SfxVolume;
+        if (SfxVolume <= 0f) WordPronouncer.Stop();
         PlayerPrefs.SetFloat(KeySfxVolume, SfxVolume);
         PlayerPrefs.Save();
     }
@@ -276,6 +279,11 @@ public class SoundManager : MonoBehaviour
     public void PlayChestOpen() => PlaySfx(GetClip("sfx_chest_open", winLevelClip), 1f, 0.95f);
     public void PlayWin() => PlaySfx(GetClip("sfx_win", winLevelClip), 1f, 1f);
 
+    public void StopVoice()
+    {
+        if (voiceSource != null) voiceSource.Stop();
+    }
+
     public void PlayVoiceClip(AudioClip clip)
     {
         if (isSfxMuted || clip == null) return;
@@ -283,7 +291,7 @@ public class SoundManager : MonoBehaviour
         if (voiceSource == null) return;
         voiceSource.Stop();
         voiceSource.pitch = 1f;
-        voiceSource.volume = Mathf.Clamp(Mathf.Max(0.45f, SfxVolume), 0.1f, 1f);
+        voiceSource.volume = SfxVolume;
         voiceSource.clip = clip;
         voiceSource.Play();
     }

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class LetterNode : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerUpHandler
+public class LetterNode : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, IInitializePotentialDragHandler
 {
     public char myLetter;
     private InputController controller;
@@ -126,16 +126,21 @@ public class LetterNode : MonoBehaviour, IPointerDownHandler, IPointerEnterHandl
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (controller != null) controller.StartSelecting(this);
+        if (controller != null) controller.StartSelecting(this, eventData);
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnInitializePotentialDrag(PointerEventData eventData)
     {
-        if (controller != null) controller.HoverSelecting(this);
+        eventData.useDragThreshold = false;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (controller != null) controller.DragSelecting(eventData);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (controller != null) controller.FinishSelecting();
+        if (controller != null) controller.FinishSelecting(eventData);
     }
 }

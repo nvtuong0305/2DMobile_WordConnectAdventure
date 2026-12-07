@@ -3,10 +3,13 @@ package com.wordcraft.noichuphieuluu;
 import android.app.Activity;
 import android.media.AudioAttributes;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
 
 public class AndroidTtsBridge {
+    private static final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static TextToSpeech tts;
     private static boolean initializing = false;
     private static boolean ready = false;
@@ -65,17 +68,21 @@ public class AndroidTtsBridge {
             return;
         }
         final String clean = text.trim();
-        if (tts == null || initializing || !ready) {
-            pendingText = clean;
-            pendingVolume = volume;
-            init(activity);
-            return;
-        }
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        mainHandler.post(() -> {
+            if (tts == null || initializing || !ready) {
+                pendingText = clean;
+                pendingVolume = volume;
+                init(activity);
+            } else {
                 speakInternal(clean, volume);
             }
+        });
+    }
+
+    public static void stop() {
+        mainHandler.post(() -> {
+            pendingText = null;
+            if (tts != null) tts.stop();
         });
     }
 
@@ -85,7 +92,7 @@ public class AndroidTtsBridge {
         }
         try {
             Bundle params = new Bundle();
-            float clamped = Math.max(0.25f, Math.min(1.0f, volume));
+            float clamped = Math.max(0.0f, Math.min(1.0f, volume));
             params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, clamped);
             uttCounter++;
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "wca_" + uttCounter);

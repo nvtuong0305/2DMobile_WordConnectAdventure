@@ -139,6 +139,7 @@ public class LevelSelectionController : MonoBehaviour
     private readonly List<LevelData> loadedLevels = new List<LevelData>();
     private int activeChapterTab = -1;
     private int currentUnlockedLevel;
+    private bool changingScene;
 
     private TextMeshProUGUI headerStatsText;
     private TextMeshProUGUI chestBadgeText;
@@ -1159,6 +1160,8 @@ public class LevelSelectionController : MonoBehaviour
 
     public void LaunchEndlessMode()
     {
+        if (changingScene) return;
+        changingScene = true;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 1);
@@ -1168,6 +1171,9 @@ public class LevelSelectionController : MonoBehaviour
 
     public void SelectLevel(int levelIndex)
     {
+        if (changingScene || levelIndex < 0 || levelIndex >= PlayerProfile.TotalGameLevels ||
+            levelIndex > currentUnlockedLevel) return;
+        changingScene = true;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         PlayerPrefs.SetInt(PlayerProfile.KeyIsDailyRun, 0);
         PlayerPrefs.SetInt(PlayerProfile.KeyIsEndlessRun, 0);
@@ -1178,6 +1184,8 @@ public class LevelSelectionController : MonoBehaviour
 
     public void BackToMenu()
     {
+        if (changingScene) return;
+        changingScene = true;
         if (SoundManager.instance != null) SoundManager.instance.PlaySelect();
         SceneManager.LoadScene("MainMenu");
     }
