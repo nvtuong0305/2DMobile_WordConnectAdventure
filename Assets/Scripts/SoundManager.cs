@@ -49,6 +49,7 @@ public class SoundManager : MonoBehaviour
 
     private readonly Dictionary<string, AudioClip> proClips = new Dictionary<string, AudioClip>();
     private AudioSource bgmFadeSource;
+    private AudioSource voiceSource;
     private BgmTrack? currentBgmTrack;
     private Coroutine crossfadeRoutine;
 
@@ -101,6 +102,14 @@ public class SoundManager : MonoBehaviour
             bgmFadeSource.playOnAwake = false;
             bgmFadeSource.loop = true;
             bgmFadeSource.volume = 0f;
+        }
+
+        if (voiceSource == null)
+        {
+            voiceSource = gameObject.AddComponent<AudioSource>();
+            voiceSource.playOnAwake = false;
+            voiceSource.loop = false;
+            voiceSource.pitch = 1f;
         }
     }
 
@@ -266,6 +275,18 @@ public class SoundManager : MonoBehaviour
     public void PlayTimerTick() => PlaySfx(GetClip("sfx_timer_tick", selectLetterClip), 1f, 0.75f);
     public void PlayChestOpen() => PlaySfx(GetClip("sfx_chest_open", winLevelClip), 1f, 0.95f);
     public void PlayWin() => PlaySfx(GetClip("sfx_win", winLevelClip), 1f, 1f);
+
+    public void PlayVoiceClip(AudioClip clip)
+    {
+        if (isSfxMuted || clip == null) return;
+        EnsureAudioSources();
+        if (voiceSource == null) return;
+        voiceSource.Stop();
+        voiceSource.pitch = 1f;
+        voiceSource.volume = Mathf.Clamp(Mathf.Max(0.45f, SfxVolume), 0.1f, 1f);
+        voiceSource.clip = clip;
+        voiceSource.Play();
+    }
 
     void PlaySfx(AudioClip clip, float pitch = 1f, float volumeScale = 1f)
     {

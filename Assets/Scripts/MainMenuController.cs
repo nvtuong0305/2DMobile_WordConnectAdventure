@@ -52,6 +52,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (SoundManager.instance != null)
             SoundManager.instance.PlayBgmTrack(SoundManager.BgmTrack.Menu);
+        WordPronouncer.WarmUp();
         RefreshAudioButtons();
         RefreshPlayerInfo();
     }

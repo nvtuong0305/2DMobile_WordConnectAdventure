@@ -145,6 +145,7 @@ public class GameManager : MonoBehaviour
         uiPolish = gameObject.GetComponent<GameplayUIPolish>();
         if (uiPolish == null) uiPolish = gameObject.AddComponent<GameplayUIPolish>();
         uiPolish.Initialize(this);
+        WordPronouncer.WarmUp();
         UpdateAudioUI();
 
         LoadLevel(currentLevelIndex);
