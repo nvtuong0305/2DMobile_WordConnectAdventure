@@ -23,6 +23,18 @@ public static class AdRewardService
 
     private static bool isShowingPreview;
 
+    public static bool IsAvailable
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return true;
+#else
+            return ExternalRewardedAdHandler != null;
+#endif
+        }
+    }
+
     private static string TodayKey() => DateTime.Now.ToString("yyyy-MM-dd");
 
     public static int GetAdsWatchedToday()
@@ -39,12 +51,12 @@ public static class AdRewardService
 
     public static bool CanWatchRewardedAd()
     {
-        return !isShowingPreview && RemainingDailyAds() > 0;
+        return IsAvailable && !isShowingPreview && RemainingDailyAds() > 0;
     }
 
     public static void ShowRewardedAd(MonoBehaviour host, string placement, Action onRewarded, Action onClosedOrFailed = null)
     {
-        if (RemainingDailyAds() <= 0)
+        if (!CanWatchRewardedAd())
         {
             onClosedOrFailed?.Invoke();
             return;
@@ -64,6 +76,7 @@ public static class AdRewardService
             return;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (host == null || !host.gameObject.activeInHierarchy || isShowingPreview)
         {
             onClosedOrFailed?.Invoke();
@@ -71,6 +84,9 @@ public static class AdRewardService
         }
 
         host.StartCoroutine(SimulatedRewardRoutine(host, onRewarded, onClosedOrFailed));
+#else
+        onClosedOrFailed?.Invoke();
+#endif
     }
 
     private static void RecordAdWatched()
@@ -88,6 +104,7 @@ public static class AdRewardService
         PlayerPrefs.Save();
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     private static IEnumerator SimulatedRewardRoutine(MonoBehaviour host, Action onRewarded, Action onClosedOrFailed)
     {
         isShowingPreview = true;
@@ -161,4 +178,5 @@ public static class AdRewardService
         RecordAdWatched();
         onRewarded?.Invoke();
     }
+#endif
 }

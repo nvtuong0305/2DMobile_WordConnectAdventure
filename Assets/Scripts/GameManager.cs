@@ -56,6 +56,7 @@ public class GameManager : MonoBehaviour
     private int maxCombo = 0;
     private int comboBonusCoins = 0;
     private int goldenTilesBonusCoins = 0;
+    private string lastSolvedWord;
     private int hintsUsedThisLevel = 0;
     private int lastClearReward = 0;
     private bool hasDoubledWinReward = false;
@@ -221,6 +222,13 @@ public class GameManager : MonoBehaviour
         comboBonusCoins = 0;
         goldenTilesBonusCoins = 0;
         hintsUsedThisLevel = 0;
+        lastSolvedWord = null;
+        if (toastRoutine != null)
+        {
+            StopCoroutine(toastRoutine);
+            toastRoutine = null;
+        }
+        if (uiPolish != null) uiPolish.ResetWordFeedback();
         lastClearReward = 0;
         hasDoubledWinReward = false;
         isDailyChallengeRun = PlayerPrefs.GetInt(PlayerProfile.KeyIsDailyRun, 0) == 1;
@@ -315,6 +323,10 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        hintsUsedThisLevel = Mathf.Max(0, PlayerPrefs.GetInt($"LevelProg_HintCount_{levelIndex}", 0));
+        if (boardController != null)
+            boardController.RestoreHintCells(PlayerPrefs.GetString($"LevelProg_HintCells_{levelIndex}", ""));
+
         string bonusRaw = PlayerPrefs.GetString($"LevelProg_Bonus_{levelIndex}", "");
         if (!string.IsNullOrEmpty(bonusRaw))
         {
@@ -329,6 +341,10 @@ public class GameManager : MonoBehaviour
 
     void SaveLevelProgress()
     {
+        if (IsEndlessMode) return;
+        PlayerPrefs.SetInt($"LevelProg_HintCount_{currentLevelIndex}", hintsUsedThisLevel);
+        if (boardController != null)
+            PlayerPrefs.SetString($"LevelProg_HintCells_{currentLevelIndex}", boardController.SerializeHintCells());
         PlayerPrefs.SetString($"LevelProg_Main_{currentLevelIndex}", string.Join(",", foundMainWordList));
         PlayerPrefs.SetString($"LevelProg_Bonus_{currentLevelIndex}", string.Join(",", foundBonusWords));
         PlayerPrefs.Save();
@@ -336,6 +352,8 @@ public class GameManager : MonoBehaviour
 
     void ClearSavedLevelProgress(int levelIndex)
     {
+        PlayerPrefs.DeleteKey($"LevelProg_HintCount_{levelIndex}");
+        PlayerPrefs.DeleteKey($"LevelProg_HintCells_{levelIndex}");
         PlayerPrefs.DeleteKey($"LevelProg_Main_{levelIndex}");
         PlayerPrefs.DeleteKey($"LevelProg_Bonus_{levelIndex}");
         PlayerPrefs.Save();
@@ -458,6 +476,14 @@ public class GameManager : MonoBehaviour
     {
         hintsUsedThisLevel++;
         ResetIdleProgressTimer();
+    }
+
+    public void SaveHintProgress()
+    {
+        if (!levelFinished && !IsEndlessMode)
+            SaveLevelProgress();
+        else
+            PlayerPrefs.Save();
     }
 
     public void OnMeaningClueUsed()
@@ -611,23 +637,24 @@ public class GameManager : MonoBehaviour
         LoadLevel(currentLevelIndex);
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     public void AdminQuickWinLevel()
     {
-        if (!AdminTestTools.AdminTestModeEnabled || levelFinished) return;
+        if (levelFinished) return;
         if (isPaused) ResumeGame();
         foundWords = totalWords;
-        PlayerProfile.RecordDailyLevelCleared();
-        if (!IsEndlessMode)
-            ClearSavedLevelProgress(currentLevelIndex);
         ShowWinPanel();
     }
 
+#endif
+
     public void OnWordFound(string word, string meaning = "")
     {
+        if (levelFinished || foundMainWordList.Contains(word)) return;
         ResetIdleProgressTimer();
         foundWords++;
-        if (!foundMainWordList.Contains(word))
-            foundMainWordList.Add(word);
+        foundMainWordList.Add(word);
+        lastSolvedWord = word;
 
         currentCombo++;
         if (currentCombo > maxCombo) maxCombo = currentCombo;
@@ -677,7 +704,7 @@ public class GameManager : MonoBehaviour
         if (!string.IsNullOrEmpty(meaning))
         {
             string comboTag = totalToastBonus > 0 ? $"  •  Combo x{currentCombo} (+{totalToastBonus} vàng)" : "";
-            ShowToast($"{word}: {meaning}{comboTag}", totalToastBonus > 0 ? UITheme.GoldSoft : new Color(0.75f, 1f, 0.82f));
+            ShowToast($"{word}: {meaning}{comboTag}", totalToastBonus > 0 ? UITheme.GoldSoft : new Color(0.75f, 1f, 0.82f), word);
         }
         else if (totalToastBonus > 0)
         {
@@ -694,9 +721,6 @@ public class GameManager : MonoBehaviour
 
         if (foundWords >= totalWords)
         {
-            PlayerProfile.RecordDailyLevelCleared();
-            if (!IsEndlessMode)
-                ClearSavedLevelProgress(currentLevelIndex);
             ShowWinPanel();
         }
         else if (!IsEndlessMode)
@@ -783,8 +807,15 @@ public class GameManager : MonoBehaviour
                 }
             }
 
+            int unlockedLevel = PlayerPrefs.GetInt(PlayerProfile.KeyMaxUnlocked, 0);
+            bool newlyUnlocked = !IsEndlessMode && currentLevelIndex == unlockedLevel;
+            if (newlyUnlocked)
+                PlayerPrefs.SetInt(PlayerProfile.KeyMaxUnlocked, currentLevelIndex + 1);
             lastClearReward = clearReward + dailyBonus;
             AddCoins(lastClearReward);
+            PlayerProfile.RecordDailyLevelCleared();
+            if (!IsEndlessMode)
+                ClearSavedLevelProgress(currentLevelIndex);
             if (SoundManager.instance != null) SoundManager.instance.PlayWin();
 
             bool isLastLevel = !IsEndlessMode && currentLevelIndex >= allLevels.Count - 1;
@@ -798,7 +829,8 @@ public class GameManager : MonoBehaviour
                     foundBonusWords.Count,
                     totalExtraCoins,
                     lv != null ? lv.words : null,
-                    completedDailyNow || isEndlessMilestone
+                    completedDailyNow || isEndlessMilestone,
+                    lastSolvedWord
                 );
             }
 
@@ -811,7 +843,9 @@ public class GameManager : MonoBehaviour
                         : $"VÔ TẬN • VƯỢT MÀN #{endlessStreak}!\n";
                 else
                     prefix = completedDailyNow ? "HOÀN THÀNH THỬ THÁCH NGÀY!\n" : (isLastLevel ? "CHINH PHỤC TOÀN BỘ 80 MÀN!\n" : $"Màn {currentLevelIndex + 1} hoàn thành!\n");
-                winText.text = $"{prefix}<color=#C67C00>+{lastClearReward} vàng</color>";
+                string unlockedMessage = newlyUnlocked && !isLastLevel
+                    ? $"\nĐã mở khóa Màn {currentLevelIndex + 2}" : "";
+                winText.text = $"{prefix}<color=#C67C00>+{lastClearReward} vàng</color>{unlockedMessage}";
             }
 
             if (nextLevelButton != null)
@@ -821,19 +855,6 @@ public class GameManager : MonoBehaviour
                     buttonText.text = IsEndlessMode ? "MÀN VÔ TẬN TIẾP" : (isLastLevel ? "VỀ BẢN ĐỒ" : "MÀN TIẾP THEO");
             }
 
-            if (!IsEndlessMode)
-            {
-                int unlockedLevel = PlayerPrefs.GetInt("UnlockedLevel", 0);
-                if (currentLevelIndex <= unlockedLevel)
-                {
-                    int nextLevel = currentLevelIndex + 1;
-                    if (nextLevel > unlockedLevel)
-                    {
-                        PlayerPrefs.SetInt("UnlockedLevel", nextLevel);
-                        PlayerPrefs.Save();
-                    }
-                }
-            }
         }
     }
 
@@ -880,13 +901,13 @@ public class GameManager : MonoBehaviour
         UpdateCoinUI();
     }
 
-    public bool SpendCoins(int amount)
+    public bool SpendCoins(int amount, bool deferSave = false)
     {
         if (currentCoins >= amount)
         {
             currentCoins -= amount;
             PlayerPrefs.SetInt("Coins", currentCoins);
-            PlayerPrefs.Save();
+            if (!deferSave) PlayerPrefs.Save();
             UpdateCoinUI();
             return true;
         }
@@ -895,6 +916,7 @@ public class GameManager : MonoBehaviour
 
     void LoadNextLevel()
     {
+        if (!levelFinished) return;
         if (IsEndlessMode)
         {
             currentLevelIndex = PickNextEndlessLevelIndex();
@@ -1072,7 +1094,7 @@ public class GameManager : MonoBehaviour
         if (toastGroup != null) toastGroup.alpha = 0f;
     }
 
-    public void ShowToast(string message, Color color)
+    public void ShowToast(string message, Color color, string spokenWord = null)
     {
         if (toastText == null || toastGroup == null)
         {
@@ -1081,11 +1103,12 @@ public class GameManager : MonoBehaviour
         }
 
         if (toastRoutine != null) StopCoroutine(toastRoutine);
-        toastRoutine = StartCoroutine(ShowToastRoutine(message, color));
+        toastRoutine = StartCoroutine(ShowToastRoutine(message, color, spokenWord));
     }
 
-    IEnumerator ShowToastRoutine(string message, Color color)
+    IEnumerator ShowToastRoutine(string message, Color color, string spokenWord)
     {
+        if (uiPolish != null) uiPolish.SetToastWord(spokenWord);
         toastText.text = message;
         toastText.color = color;
         toastGroup.alpha = 0f;
@@ -1101,7 +1124,7 @@ public class GameManager : MonoBehaviour
             yield return null;
         }
 
-        yield return new WaitForSecondsRealtime(1.35f);
+        yield return new WaitForSecondsRealtime(spokenWord == null ? 1.35f : 3.5f);
         elapsed = 0f;
         while (elapsed < 0.25f)
         {
@@ -1110,6 +1133,7 @@ public class GameManager : MonoBehaviour
             yield return null;
         }
         toastGroup.alpha = 0f;
+        if (uiPolish != null) uiPolish.SetToastWord(null);
         toastRoutine = null;
     }
 }

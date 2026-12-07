@@ -14,6 +14,7 @@ public class BoardController : MonoBehaviour
 
     private LevelData currentLevelData;
     private HashSet<string> foundWords = new HashSet<string>();
+    private readonly HashSet<Vector2Int> revealedHintCoords = new HashSet<Vector2Int>();
     private Dictionary<Vector2Int, Transform> cellMap = new Dictionary<Vector2Int, Transform>();
     private HashSet<Vector2Int> goldenCoords = new HashSet<Vector2Int>();
     private HashSet<Vector2Int> awardedGoldenCoords = new HashSet<Vector2Int>();
@@ -46,6 +47,7 @@ public class BoardController : MonoBehaviour
         currentLevelData = data;
         foundWords.Clear();
         cellMap.Clear();
+        revealedHintCoords.Clear();
         goldenCoords.Clear();
         awardedGoldenCoords.Clear();
         frostCoords.Clear();
@@ -672,19 +674,26 @@ public class BoardController : MonoBehaviour
             return;
         }
 
-        if (!gameManager.SpendCoins(25))
+        if (!gameManager.SpendCoins(25, deferSave: true))
         {
             gameManager.PromptCoinRefill(25);
             return;
         }
 
         Transform chosenCell = hiddenCells[Random.Range(0, hiddenCells.Count)];
+        foreach (var entry in cellMap)
+        {
+            if (entry.Value != chosenCell) continue;
+            revealedHintCoords.Add(entry.Key);
+            break;
+        }
         RevealSingleHintCell(chosenCell);
         gameManager.OnHintUsed();
         gameManager.ShowToast("Gợi ý -25 vàng", new Color(1f, 0.78f, 0.2f));
         if (SoundManager.instance != null) SoundManager.instance.PlayHint();
 
         CheckWordsCompletedByHint();
+        gameManager.SaveHintProgress();
     }
 
     public void UseRocketRevealWord()
@@ -707,7 +716,7 @@ public class BoardController : MonoBehaviour
             return;
         }
 
-        if (!gameManager.SpendCoins(60))
+        if (!gameManager.SpendCoins(60, deferSave: true))
         {
             gameManager.PromptCoinRefill(60);
             return;
@@ -717,6 +726,7 @@ public class BoardController : MonoBehaviour
         gameManager.ShowToast($"Tên Lửa mở từ: {target.word} (-60 vàng)", UITheme.GoldSoft);
         if (SoundManager.instance != null) SoundManager.instance.PlayRocket();
         CompleteWord(target, playCorrectSound: true);
+        gameManager.SaveHintProgress();
     }
 
     public void ToggleTargetHintMode()
@@ -816,7 +826,7 @@ public class BoardController : MonoBehaviour
 
         if (!isHidden) return;
 
-        if (!gameManager.SpendCoins(35))
+        if (!gameManager.SpendCoins(35, deferSave: true))
         {
             CancelTargetHintMode();
             gameManager.PromptCoinRefill(35);
@@ -824,7 +834,9 @@ public class BoardController : MonoBehaviour
         }
 
         CancelTargetHintMode();
+        revealedHintCoords.Add(coord);
         RevealSingleHintCell(cell);
+        gameManager.OnHintUsed();
         if (goldenCoords.Contains(coord) && !awardedGoldenCoords.Contains(coord))
         {
             awardedGoldenCoords.Add(coord);
@@ -839,10 +851,10 @@ public class BoardController : MonoBehaviour
             gameManager.OnFrostTilesShattered(10);
         }
 
-        gameManager.OnHintUsed();
         gameManager.ShowToast("Mở ô chỉ định -35 vàng", UITheme.GoldSoft);
         if (SoundManager.instance != null) SoundManager.instance.PlayHint();
         CheckWordsCompletedByHint();
+        gameManager.SaveHintProgress();
     }
 
     void ShowMeaningForCoord(Vector2Int coord)
@@ -867,7 +879,39 @@ public class BoardController : MonoBehaviour
             gameManager.ShowWordMeaningCard(matches);
     }
 
-    void RevealSingleHintCell(Transform chosenCell)
+    public string SerializeHintCells()
+    {
+        var cells = new List<string>();
+        foreach (Vector2Int coord in revealedHintCoords)
+        {
+            int paidSpecial = (awardedGoldenCoords.Contains(coord) ? 1 : 0)
+                | (awardedFrostCoords.Contains(coord) ? 2 : 0);
+            cells.Add(System.FormattableString.Invariant($"{coord.x}:{coord.y}:{paidSpecial}"));
+        }
+        return string.Join(",", cells);
+    }
+
+    public void RestoreHintCells(string savedCells)
+    {
+        foreach (string entry in savedCells.Split(','))
+        {
+            string[] parts = entry.Split(':');
+            if (parts.Length < 2 || !int.TryParse(parts[0], out int x) || !int.TryParse(parts[1], out int y))
+                continue;
+            var coord = new Vector2Int(x, y);
+            if (!cellMap.TryGetValue(coord, out Transform cell) || !revealedHintCoords.Add(coord)) continue;
+            if (parts.Length == 3 && int.TryParse(parts[2], out int paidSpecial))
+            {
+                if ((paidSpecial & 1) != 0) awardedGoldenCoords.Add(coord);
+                if ((paidSpecial & 2) != 0) awardedFrostCoords.Add(coord);
+            }
+            TextMeshProUGUI text = cell.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (text != null && !text.gameObject.activeSelf)
+                RevealSingleHintCell(cell, animate: false);
+        }
+    }
+
+    void RevealSingleHintCell(Transform chosenCell, bool animate = true)
     {
         if (chosenCell == null) return;
         TextMeshProUGUI chosenText = chosenCell.GetComponentInChildren<TextMeshProUGUI>(true);
@@ -882,7 +926,7 @@ public class BoardController : MonoBehaviour
         }
         Button btn = chosenCell.GetComponent<Button>();
         if (btn != null) btn.interactable = false;
-        StartCoroutine(PopInCell(chosenCell));
+        if (animate) StartCoroutine(PopInCell(chosenCell));
     }
 
     List<Transform> GetHiddenCells()

@@ -29,10 +29,6 @@ public class MainMenuController : MonoBehaviour
     private bool menuInitialized;
     private readonly List<RectTransform> logoTileRects = new List<RectTransform>();
     private readonly List<Vector2> logoTileBasePos = new List<Vector2>();
-    private GameObject dailyGiftBadge;
-    private GameObject dailyChallengeBadge;
-    private GameObject wheelBadge;
-    private GameObject questsBadge;
     private GameObject activeHubModal;
     private bool isSpinningWheel;
     private RectTransform statsCoinIconRect;
@@ -416,7 +412,8 @@ public class MainMenuController : MonoBehaviour
             UITheme.AttachButtonJuice(gearObj, 0.90f);
         }
 
-        if (AdminTestTools.AdminTestModeEnabled && mainCanvas.transform.Find("AdminTestButton") == null)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (mainCanvas.transform.Find("AdminTestButton") == null)
         {
             Sprite coralSp = UITheme.LoadProSprite("btn_coral_pill") ?? UITheme.FallbackRoundedSprite;
             GameObject admObj = UITheme.CreateImageObject("AdminTestButton", mainCanvas.transform, coralSp, Color.white, true, true);
@@ -435,11 +432,12 @@ public class MainMenuController : MonoBehaviour
             TextMeshProUGUI admTxt = UITheme.CreateText("Txt", admObj.transform, "ADMIN TEST", 22f, Color.white);
             UITheme.Stretch(admTxt.rectTransform, 6f);
         }
+#endif
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     void OpenAdminTestModal()
     {
-        if (!AdminTestTools.AdminTestModeEnabled) return;
         GameObject card;
         CreateHubModalShell("BẢNG TEST ADMIN", 980f, out card);
 
@@ -493,12 +491,14 @@ public class MainMenuController : MonoBehaviour
         });
 
         TextMeshProUGUI note = UITheme.CreateText("AdminNote", card.transform,
-            "Tắt nút này: đổi AdminTestTools.AdminTestModeEnabled = false khi build CH Play", 20f, UITheme.TextMuted, FontStyles.Normal);
+            "Chỉ có trong Unity Editor và Development Build", 20f, UITheme.TextMuted, FontStyles.Normal);
         RectTransform nr = note.rectTransform;
         nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 0.5f);
         nr.anchoredPosition = new Vector2(0f, -296f);
         nr.sizeDelta = new Vector2(780f, 40f);
     }
+
+#endif
 
     void CreateFooterWorldPill(float bottomOffset)
     {
@@ -536,7 +536,7 @@ public class MainMenuController : MonoBehaviour
             statsStarText.text = stars.ToString();
 
         if (playButtonLabel != null)
-            playButtonLabel.text = unlocked > 0 ? $"TIẾP TỤC (MÀN {currentLevel})" : "BẮT ĐẦU CHƠI";
+            playButtonLabel.text = unlocked > 0 ? $"CHƠI TIẾP (MÀN {currentLevel})" : "BẮT ĐẦU";
 
         if (footerWorldText != null)
         {
@@ -550,10 +550,7 @@ public class MainMenuController : MonoBehaviour
             footerWorldText.text = $"{rank}  •  {zone} ({Mathf.Clamp(unlocked, 0, PlayerProfile.TotalGameLevels)}/{PlayerProfile.TotalGameLevels})";
         }
 
-        if (dailyGiftBadge != null) dailyGiftBadge.SetActive(PlayerProfile.CanClaimDailyLogin());
-        if (wheelBadge != null) wheelBadge.SetActive(PlayerProfile.HasFreeSpinToday());
-        if (dailyChallengeBadge != null) dailyChallengeBadge.SetActive(!PlayerProfile.IsDailyChallengeCompletedToday());
-        if (questsBadge != null) questsBadge.SetActive((PlayerProfile.GetClaimableDailyQuestCount() + PlayerProfile.GetClaimableAchievementCount()) > 0);
+
     }
 
     void CreateFeatureHubDock(float bottomOffset)
@@ -569,10 +566,10 @@ public class MainMenuController : MonoBehaviour
         dRect.anchoredPosition = new Vector2(0f, 434f + bottomOffset);
         dRect.sizeDelta = new Vector2(960f, 150f);
 
-        dailyGiftBadge = CreateHubButton(dock.transform, "BtnDailyGift", "btn_circle_gift", "Quà Ngày", -348f, OpenDailyLoginModal);
-        wheelBadge = CreateHubButton(dock.transform, "BtnLuckyWheel", "btn_circle_wheel", "Vòng Quay", -174f, OpenLuckyWheelModal);
-        dailyChallengeBadge = CreateHubButton(dock.transform, "BtnDailyChallenge", "btn_circle_daily", "Thử Thách", 0f, OpenChallengeHubModal);
-        questsBadge = CreateHubButton(dock.transform, "BtnQuests", "btn_circle_quests", "Nhiệm Vụ", 174f, () => OpenQuestsAndAchievementsModal(true));
+        CreateHubButton(dock.transform, "BtnDailyGift", "btn_circle_gift", "Quà Ngày", -348f, OpenDailyLoginModal);
+        CreateHubButton(dock.transform, "BtnLuckyWheel", "btn_circle_wheel", "Vòng Quay", -174f, OpenLuckyWheelModal);
+        CreateHubButton(dock.transform, "BtnDailyChallenge", "btn_circle_daily", "Thử Thách", 0f, OpenChallengeHubModal);
+        CreateHubButton(dock.transform, "BtnQuests", "btn_circle_quests", "Nhiệm Vụ", 174f, () => OpenQuestsAndAchievementsModal(true));
         CreateHubButton(dock.transform, "BtnVocabBook", "btn_circle_book", "Từ Vựng", 348f, () => OpenVocabModal(false));
     }
 
@@ -1365,7 +1362,7 @@ public class MainMenuController : MonoBehaviour
         bool free = PlayerProfile.HasFreeSpinToday();
         int adLeft = PlayerProfile.RemainingAdSpinsToday();
         bool canSpin = free || (adLeft > 0 && AdRewardService.CanWatchRewardedAd());
-        string spinLbl = free ? "QUAY MIỄN PHÍ (1/1)" : (adLeft > 0 ? $"XEM QC QUAY THÊM ({adLeft}/2)" : "HẾT LƯỢT HÔM NAY");
+        string spinLbl = free ? "QUAY MIỄN PHÍ (1/1)" : (adLeft > 0 && AdRewardService.IsAvailable ? $"XEM QC QUAY THÊM ({adLeft}/2)" : "HẾT LƯỢT HÔM NAY");
 
         Sprite btnSp = UITheme.LoadProSprite(canSpin ? "btn_gold_ribbon" : "panel_glass_header") ?? UITheme.FallbackRoundedSprite;
         GameObject spinObj = UITheme.CreateImageObject("SpinBtn", card.transform, btnSp, canSpin ? Color.white : UITheme.MutedTint, true, canSpin);
@@ -1446,8 +1443,9 @@ public class MainMenuController : MonoBehaviour
         ShowMenuToast($"Vòng quay may mắn: +{gold} vàng!");
 
         int adLeft = PlayerProfile.RemainingAdSpinsToday();
-        if (spinBtn != null) spinBtn.interactable = adLeft > 0;
-        if (spinTxt != null) spinTxt.text = adLeft > 0 ? $"XEM QC QUAY THÊM ({adLeft}/2)" : "HẾT LƯỢT HÔM NAY";
+        bool canSpinAgain = adLeft > 0 && AdRewardService.CanWatchRewardedAd();
+        if (spinBtn != null) spinBtn.interactable = canSpinAgain;
+        if (spinTxt != null) spinTxt.text = canSpinAgain ? $"XEM QC QUAY THÊM ({adLeft}/2)" : "HẾT LƯỢT HÔM NAY";
         isSpinningWheel = false;
     }
 
@@ -1534,6 +1532,9 @@ public class MainMenuController : MonoBehaviour
 
             TextMeshProUGUI tTxt = UITheme.CreateText("Title", row.transform, $"{title}  ({progress}/{target})", 25f, UITheme.WoodDark);
             tTxt.alignment = TextAlignmentOptions.MidlineLeft;
+            tTxt.enableAutoSizing = true;
+            tTxt.fontSizeMin = 19f;
+            tTxt.fontSizeMax = 25f;
             RectTransform tr = tTxt.rectTransform;
             tr.anchorMin = new Vector2(0f, 0.50f);
             tr.anchorMax = new Vector2(0.68f, 0.94f);
@@ -1542,6 +1543,9 @@ public class MainMenuController : MonoBehaviour
 
             TextMeshProUGUI dTxt = UITheme.CreateText("Desc", row.transform, desc, 22f, UITheme.TextMuted, FontStyles.Normal);
             dTxt.alignment = TextAlignmentOptions.MidlineLeft;
+            dTxt.enableAutoSizing = true;
+            dTxt.fontSizeMin = 17f;
+            dTxt.fontSizeMax = 22f;
             RectTransform dr = dTxt.rectTransform;
             dr.anchorMin = new Vector2(0f, 0.08f);
             dr.anchorMax = new Vector2(0.68f, 0.50f);
@@ -1755,9 +1759,10 @@ public class MainMenuController : MonoBehaviour
         CreateHubModalShell("CỬA HÀNG & GIAO DIỆN", 1080f, out card);
 
         int coins = PlayerProfile.GetCoins();
-        int remainingAds = AdRewardService.RemainingDailyAds();
+        string adInfo = AdRewardService.IsAvailable
+            ? $"   •   Quảng cáo còn: {AdRewardService.RemainingDailyAds()}/{AdRewardService.MaxDailyAds}" : "";
         TextMeshProUGUI info = UITheme.CreateText("ShopInfo", card.transform,
-            $"Số dư: <b><color=#C67C00>{coins} vàng</color></b>   •   Quảng cáo còn: {remainingAds}/{AdRewardService.MaxDailyAds}",
+            $"Số dư: <b><color=#C67C00>{coins} vàng</color></b>{adInfo}",
             27f, UITheme.WoodDark);
         RectTransform ir = info.rectTransform;
         ir.anchorMin = ir.anchorMax = new Vector2(0.5f, 1f);
@@ -1765,7 +1770,8 @@ public class MainMenuController : MonoBehaviour
         ir.sizeDelta = new Vector2(820f, 48f);
 
         bool canAd = AdRewardService.CanWatchRewardedAd();
-        CreateSettingPillRow(card.transform, "ShopAdBtn", canAd ? "XEM QUẢNG CÁO (+50 VÀNG)" : "HẾT LƯỢT QUẢNG CÁO HÔM NAY", canAd ? "btn_gold_ribbon" : "panel_glass_header", new Vector2(0f, 348f), () =>
+        if (AdRewardService.IsAvailable)
+            CreateSettingPillRow(card.transform, "ShopAdBtn", canAd ? "XEM QUẢNG CÁO (+50 VÀNG)" : "HẾT LƯỢT QUẢNG CÁO HÔM NAY", canAd ? "btn_gold_ribbon" : "panel_glass_header", new Vector2(0f, 348f), () =>
         {
             if (!AdRewardService.CanWatchRewardedAd())
             {

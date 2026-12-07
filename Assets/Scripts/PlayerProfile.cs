@@ -867,6 +867,8 @@ public static class PlayerProfile
         for (int i = 0; i < totalLevels; i++)
         {
             PlayerPrefs.DeleteKey(StarKey(i));
+            PlayerPrefs.DeleteKey($"LevelProg_HintCount_{i}");
+            PlayerPrefs.DeleteKey($"LevelProg_HintCells_{i}");
             PlayerPrefs.DeleteKey($"LevelProg_Main_{i}");
             PlayerPrefs.DeleteKey($"LevelProg_Bonus_{i}");
         }

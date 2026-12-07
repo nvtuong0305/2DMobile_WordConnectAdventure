@@ -1,18 +1,15 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Công cụ kiểm thử nhanh dành cho Admin/Developer.
-/// Chú ý: Đổi AdminTestModeEnabled = false trước khi build bản phát hành CH Play
-/// để ẩn hoàn toàn toàn bộ nút & tính năng Admin đối với người chơi.
+/// Chỉ được biên dịch trong Editor và Development Build.
 /// </summary>
 public static class AdminTestTools
 {
-    public static readonly bool AdminTestModeEnabled = true;
-
     public static void UnlockAllAndGrantGold(int goldAmount = 9999)
     {
-        if (!AdminTestModeEnabled) return;
         GrantGold(goldAmount);
         UnlockAllLevelsThreeStars();
         UnlockAllThemesAndTrails();
@@ -22,13 +19,11 @@ public static class AdminTestTools
 
     public static void GrantGold(int amount = 5000)
     {
-        if (!AdminTestModeEnabled) return;
         PlayerProfile.AddCoins(amount);
     }
 
     public static void UnlockAllLevelsThreeStars()
     {
-        if (!AdminTestModeEnabled) return;
         PlayerPrefs.SetInt(PlayerProfile.KeyMaxUnlocked, PlayerProfile.TotalGameLevels);
         for (int i = 0; i < PlayerProfile.TotalGameLevels; i++)
             PlayerProfile.SetLevelStars(i, 3);
@@ -37,7 +32,6 @@ public static class AdminTestTools
 
     public static void UnlockAllThemesAndTrails()
     {
-        if (!AdminTestModeEnabled) return;
         for (int t = 1; t < PlayerProfile.Themes.Length; t++)
             PlayerPrefs.SetInt($"ThemeUnlocked_{t}", 1);
         for (int t = 1; t < PlayerProfile.SwipeTrails.Length; t++)
@@ -47,7 +41,6 @@ public static class AdminTestTools
 
     public static void SeedSampleVocabulary()
     {
-        if (!AdminTestModeEnabled) return;
         var samples = new List<WordData>
         {
             new WordData { word = "ADVENTURE", meaning = "Cuộc phiêu lưu" },
@@ -83,7 +76,6 @@ public static class AdminTestTools
 
     public static void ResetDailyTimersAndTutorial()
     {
-        if (!AdminTestModeEnabled) return;
         PlayerPrefs.SetString(PlayerProfile.KeyLoginLastDate, "");
         PlayerPrefs.SetString(PlayerProfile.KeyWheelDate, "");
         PlayerPrefs.SetInt(PlayerProfile.KeyWheelFreeUsed, 0);
@@ -98,3 +90,4 @@ public static class AdminTestTools
         PlayerPrefs.Save();
     }
 }
+#endif
