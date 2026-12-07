@@ -77,7 +77,7 @@ public class BoardController : MonoBehaviour
         RectTransform boardRect = boardTransform as RectTransform;
         float availableWidth = (boardRect != null && boardRect.sizeDelta.x > 100f) ? boardRect.sizeDelta.x - 48f : 780f;
         float availableHeight = (boardRect != null && boardRect.sizeDelta.y > 100f) ? boardRect.sizeDelta.y - 48f : 610f;
-        cellSize = Mathf.Clamp(Mathf.Min(availableWidth / boardColumns, availableHeight / boardRows), 56f, 110f);
+        cellSize = Mathf.Min(110f, availableWidth / boardColumns, availableHeight / boardRows);
 
         for (int i = boardTransform.childCount - 1; i >= 0; i--)
         {
@@ -120,7 +120,7 @@ public class BoardController : MonoBehaviour
                 {
                     UITheme.ApplyCleanFont(txt);
                     txt.text = wordData.word[i].ToString().ToUpper();
-                    txt.fontSize = Mathf.Clamp(cellSize * 0.55f, 30f, 58f);
+                    txt.fontSize = Mathf.Min(cellSize * 0.55f, 58f);
                     txt.color = UITheme.WoodDark;
                     txt.fontStyle = FontStyles.Bold;
                     txt.raycastTarget = false;
